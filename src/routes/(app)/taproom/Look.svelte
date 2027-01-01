@@ -78,7 +78,7 @@
 				{data.logo ? 'Change logo' : 'Choose logo'}
 			</Button>
 			{#if data.logo}
-				<Button variant="ghost" onclick={taproom.removeLogo}>
+				<Button variant="destructive" onclick={taproom.removeLogo}>
 					<Trash2Icon />
 					Remove logo
 				</Button>
