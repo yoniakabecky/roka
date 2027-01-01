@@ -6,6 +6,8 @@ import { loadPosterFonts } from '#lib/taproom/poster-fonts.js';
 import {
 	clearMonth as clearMonthDays,
 	closeRange,
+	earlierEvents,
+	parseDateKey,
 	shiftMonth,
 	toDateKey,
 	type CloseRangeResult,
@@ -27,6 +29,7 @@ const createTaproom = () => {
 		selectedDay === null ? null : toDateKey(data.year, data.month, selectedDay)
 	);
 	const entry = $derived<DayEntry | undefined>(selectedKey ? data.days[selectedKey] : undefined);
+	const earlier = $derived(selectedKey ? earlierEvents(data.days, selectedKey) : []);
 	const mode = $derived<DayMode>(entry?.mode ?? 'usual');
 
 	// Every change goes to localStorage. The state lives as long as the app, so no cleanup.
@@ -56,6 +59,14 @@ const createTaproom = () => {
 
 	const selectDay = (day: number) => {
 		selectedDay = day;
+	};
+
+	/** Shows the month of this day ('YYYY-MM-DD') and picks the day. */
+	const selectDate = (key: string) => {
+		const date = parseDateKey(key);
+		if (!date) return;
+		showMonth(date.getFullYear(), date.getMonth());
+		selectedDay = date.getDate();
 	};
 
 	/** The stored entry of the picked day. Makes one when the day has no changes yet. */
@@ -138,6 +149,13 @@ const createTaproom = () => {
 		get entry() {
 			return entry;
 		},
+		get selectedKey() {
+			return selectedKey;
+		},
+		/** Events on the picked day that started on an earlier day. */
+		get earlierEvents() {
+			return earlier;
+		},
 		get mode() {
 			return mode;
 		},
@@ -146,6 +164,7 @@ const createTaproom = () => {
 		},
 		moveMonth,
 		selectDay,
+		selectDate,
 		setMode,
 		addEvent,
 		removeEvent,

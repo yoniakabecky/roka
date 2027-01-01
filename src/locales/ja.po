@@ -921,3 +921,22 @@ msgstr "営業時間が通常と違う日は、ビールの色が変わります
 #: src/routes/(app)/taproom/TimePicker.svelte
 msgid "No time"
 msgstr "時間なし"
+
+#. 0: event.title
+#: src/routes/(app)/taproom/DayEditor.svelte
+msgid "Edit “{0}”"
+msgstr "「{0}」を編集"
+
+#. 0: startText(event.start)
+#: src/routes/(app)/taproom/DayEditor.svelte
+msgid "This event started on {0}."
+msgstr "{0}から続くイベントです。"
+
+#: src/routes/(app)/taproom/DayEditor.svelte
+#: src/routes/(app)/taproom/DayEditor.svelte
+msgid "Last day (optional)"
+msgstr "最終日（任意）"
+
+#: src/routes/(app)/taproom/DayEditor.svelte
+msgid "Same day"
+msgstr "同じ日"

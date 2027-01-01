@@ -1,5 +1,6 @@
 import {
 	createUsualWeek,
+	parseDateKey,
 	type Clock,
 	type DayEntry,
 	type Schedule,
@@ -68,12 +69,16 @@ const isEvent = (v: unknown): v is TaproomEvent =>
 	isTime(v.end) &&
 	isString(v.info);
 
+/** Drops a broken last day, so that the event itself stays. */
+const readEvent = ({ lastDay, ...event }: TaproomEvent): TaproomEvent =>
+	isString(lastDay) && parseDateKey(lastDay) ? { ...event, lastDay } : event;
+
 const isDayMode = isOneOf<DayEntry['mode']>('usual', 'custom', 'closed');
 
 const readDay = (v: unknown): DayEntry | null => {
 	if (!isRecord(v) || !isDayMode(v.mode) || !isTime(v.from) || !isTime(v.to)) return null;
 	if (!Array.isArray(v.events)) return null;
-	return { mode: v.mode, from: v.from, to: v.to, events: v.events.filter(isEvent) };
+	return { mode: v.mode, from: v.from, to: v.to, events: v.events.filter(isEvent).map(readEvent) };
 };
 
 const readDays = (v: unknown): Schedule['days'] => {

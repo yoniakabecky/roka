@@ -116,6 +116,17 @@ describe('loadTaproom', () => {
 		expect(loadTaproom().days).toEqual({ '2027-12-24': good });
 	});
 
+	it('keeps the last day of an event, and drops only the last day when it is broken', () => {
+		const saved = SAVED.days['2027-12-24'];
+		const [party] = saved.events;
+		const load = (lastDay: unknown) => {
+			store({ ...SAVED, days: { '2027-12-24': { ...saved, events: [{ ...party, lastDay }] } } });
+			return loadTaproom().days['2027-12-24'].events;
+		};
+		expect(load('2027-12-25')).toEqual([{ ...party, lastDay: '2027-12-25' }]);
+		for (const broken of ['2027-02-31', 'x', 5]) expect(load(broken)).toEqual([party]);
+	});
+
 	it('returns new objects each time so callers cannot change the defaults', () => {
 		const first = loadTaproom();
 		first.week[0].open = false;

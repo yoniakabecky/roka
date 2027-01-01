@@ -18,7 +18,8 @@
 		valueClass,
 		id,
 		label,
-		locale = 'en-US'
+		locale = 'en-US',
+		min
 	}: {
 		value?: string;
 		placeholder?: string;
@@ -28,6 +29,8 @@
 		/** Name for screen readers. They read the picked date after it. */
 		label?: string;
 		locale?: string;
+		/** First day that can be picked, 'YYYY-MM-DD'. The calendar opens there. */
+		min?: string;
 	} = $props();
 
 	const isIconSize = $derived(
@@ -41,6 +44,8 @@
 	$effect(() => {
 		calendarValue = value ? parseDate(value) : undefined;
 	});
+
+	const minValue = $derived(min ? parseDate(min) : undefined);
 
 	const shown = $derived(
 		calendarValue ? df.format(calendarValue.toDate(getLocalTimeZone())) : placeholder
@@ -77,6 +82,8 @@
 			type="single"
 			bind:value={calendarValue}
 			{locale}
+			{minValue}
+			placeholder={minValue && (calendarValue ?? minValue)}
 			captionLayout="dropdown"
 			onValueChange={handleSelect}
 		/>

@@ -80,6 +80,20 @@ test('adds an event with the keyboard and keeps it after a reload', async ({ pag
 	).toBeVisible();
 });
 
+test('adds an event of two days, and opens it from its second day', async ({ page }) => {
+	await page.getByRole('button', { name: 'Edit January 31' }).click();
+	await page.getByRole('button', { name: 'Add event' }).click();
+	await page.getByLabel('Event name').fill('Festival');
+	await pickDate(page, 'Last day \\(optional\\)', 'February 1, 2026', { nextMonth: true });
+
+	await page.reload();
+	await page.getByRole('button', { name: 'Next month' }).click();
+	await page.getByRole('button', { name: 'Edit February 1, 12–20, Festival' }).click();
+	await page.getByRole('button', { name: 'Edit “Festival”' }).click();
+	await expect(page.getByRole('heading', { name: 'Saturday, January 31' })).toBeVisible();
+	await expect(page.getByLabel('Event name')).toHaveValue('Festival');
+});
+
 test('closes a range across two months and keeps it after a reload', async ({ page }) => {
 	await pickDate(page, 'First day', 'January 30, 2026');
 	await expect(picker(page, 'Last day')).toHaveText('Jan 30, 2026');
