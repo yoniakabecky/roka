@@ -252,6 +252,7 @@ msgstr "フィルタ名"
 
 #: src/routes/(app)/csv-studio/SaveFilterButton.svelte
 #: src/routes/(app)/ship/AddressEditModal.svelte
+#: src/routes/(app)/taproom/Look.svelte
 msgid "Cancel"
 msgstr "キャンセル"
 
@@ -593,3 +594,284 @@ msgstr "住所を検索"
 #: src/routes/(app)/csv-studio/CsvSidebar.svelte
 msgid "Filter {0}"
 msgstr "{0}を絞り込む"
+
+#: src/routes/(app)/taproom/+page.svelte
+#: src/routes/+page.svelte
+msgid "Make a picture of your taproom's hours and events."
+msgstr "タップルームの営業時間とイベントの画像を作成します。"
+
+#: src/routes/(app)/taproom/+page.svelte
+msgid "Taproom Calendar - Roka"
+msgstr "タップルームカレンダー - Roka"
+
+#: src/routes/(app)/taproom/+page.svelte
+msgid "Previous month"
+msgstr "前の月"
+
+#: src/routes/(app)/taproom/+page.svelte
+msgid "Next month"
+msgstr "次の月"
+
+#: src/routes/(app)/taproom/+page.svelte
+msgid "Picture size"
+msgstr "画像サイズ"
+
+#: src/routes/(app)/taproom/+page.svelte
+msgid "Post, 1080 × 1350"
+msgstr "投稿 1080 × 1350"
+
+#: src/routes/(app)/taproom/+page.svelte
+msgid "Story, 1080 × 1920"
+msgstr "ストーリーズ 1080 × 1920"
+
+#: src/routes/(app)/taproom/+page.svelte
+msgid "Saving…"
+msgstr "保存中…"
+
+#: src/routes/(app)/taproom/+page.svelte
+msgid "Save picture"
+msgstr "画像を保存"
+
+#: src/routes/(app)/taproom/+page.svelte
+msgid "Click a day to change its hours or add an event."
+msgstr "日付をクリックすると、営業時間の変更やイベントの追加ができます。"
+
+#. 0: dayText(page.data.locale, data.year, data.month, taproom.selectedDay)
+#: src/routes/(app)/taproom/+page.svelte
+msgid "Editing {0}"
+msgstr "{0}を編集中"
+
+#. 0: MAX_LISTED_EVENTS; 1: hidden
+#: src/routes/(app)/taproom/+page.svelte
+msgid "The list has room for {0} events. {1} not shown."
+msgstr "リストに表示できるイベントは{0}件までです。{1}件は表示されていません。"
+
+#: src/routes/(app)/taproom/+page.svelte
+msgid "Taproom Calendar"
+msgstr "タップルームカレンダー"
+
+#: src/routes/(app)/taproom/CloseDays.svelte
+msgid "Close for some days"
+msgstr "まとめて休業"
+
+#: src/routes/(app)/taproom/CloseDays.svelte
+msgid "Use this for holidays and other special closed days. Events on these days stay."
+msgstr "連休や臨時休業に使います。期間中のイベントはそのまま残ります。"
+
+#: src/routes/(app)/taproom/CloseDays.svelte
+msgid "First day"
+msgstr "開始日"
+
+#: src/routes/(app)/taproom/CloseDays.svelte
+msgid "Last day"
+msgstr "終了日"
+
+#: src/routes/(app)/taproom/CloseDays.svelte
+msgid "Close these days"
+msgstr "この期間を休業にする"
+
+#. 0: result.count
+#: src/routes/(app)/taproom/CloseDays.svelte
+msgid "Closed {0} day(s). To open a day again, pick it and choose “Usual hours”."
+msgstr "{0}日間を休業にしました。営業に戻すには、その日を選んで「通常の営業時間」を選んでください。"
+
+#: src/routes/(app)/taproom/CloseDays.svelte
+msgid "The last day is before the first day. Pick a later last day."
+msgstr "終了日が開始日より前です。開始日以降の日付を選んでください。"
+
+#. 0: MAX_CLOSE_DAYS
+#: src/routes/(app)/taproom/CloseDays.svelte
+msgid "Pick {0} days or fewer."
+msgstr "{0}日以内で選んでください。"
+
+#: src/routes/(app)/taproom/CloseDays.svelte
+msgid "Pick a first day and a last day."
+msgstr "開始日と終了日を選んでください。"
+
+#: src/routes/(app)/taproom/DayEditor.svelte
+msgid "Hours for this day"
+msgstr "この日の営業時間"
+
+#: src/routes/(app)/taproom/DayEditor.svelte
+msgid "Usual hours"
+msgstr "通常の営業時間"
+
+#: src/routes/(app)/taproom/DayEditor.svelte
+msgid "Different hours"
+msgstr "時間を変更"
+
+#: src/routes/(app)/taproom/DayEditor.svelte
+msgid "Taproom closed"
+msgstr "休業"
+
+#: src/routes/(app)/taproom/DayEditor.svelte
+msgid "Opens"
+msgstr "開店"
+
+#: src/routes/(app)/taproom/DayEditor.svelte
+msgid "Closes"
+msgstr "閉店"
+
+#: src/routes/(app)/taproom/DayEditor.svelte
+msgid "Event name"
+msgstr "イベント名"
+
+#: src/routes/(app)/taproom/DayEditor.svelte
+msgid "Short name in the glass (optional)"
+msgstr "グラスに表示する短い名前（任意）"
+
+#: src/routes/(app)/taproom/DayEditor.svelte
+msgid "Starts"
+msgstr "開始"
+
+#: src/routes/(app)/taproom/DayEditor.svelte
+msgid "Ends (optional)"
+msgstr "終了（任意）"
+
+#: src/routes/(app)/taproom/DayEditor.svelte
+msgid "Details"
+msgstr "詳細"
+
+#. 0: i + 1
+#: src/routes/(app)/taproom/DayEditor.svelte
+msgid "Event {0}"
+msgstr "イベント {0}"
+
+#: src/routes/(app)/taproom/DayEditor.svelte
+msgid "<0/> Remove event"
+msgstr "<0/> イベントを削除"
+
+#: src/routes/(app)/taproom/DayEditor.svelte
+msgid "<0/> Add event"
+msgstr "<0/> イベントを追加"
+
+#: src/routes/(app)/taproom/Look.svelte
+msgid "Bottle green"
+msgstr "ボトルグリーン"
+
+#: src/routes/(app)/taproom/Look.svelte
+msgid "Stout brown"
+msgstr "スタウトブラウン"
+
+#: src/routes/(app)/taproom/Look.svelte
+msgid "Beer garden blue"
+msgstr "ビアガーデンブルー"
+
+#: src/routes/(app)/taproom/Look.svelte
+msgid "Colors"
+msgstr "配色"
+
+#: src/routes/(app)/taproom/Look.svelte
+msgid "24-hour (15–22)"
+msgstr "24時間（15–22）"
+
+#: src/routes/(app)/taproom/Look.svelte
+msgid "12-hour (3–10pm)"
+msgstr "12時間（3–10pm）"
+
+#: src/routes/(app)/taproom/Look.svelte
+msgid "Clock"
+msgstr "時刻の表示"
+
+#: src/routes/(app)/taproom/Look.svelte
+msgid "Week starts on"
+msgstr "週の始まり"
+
+#: src/routes/(app)/taproom/Look.svelte
+msgid "<0/> Clear this month"
+msgstr "<0/> この月をクリア"
+
+#. 0: month
+#: src/routes/(app)/taproom/Look.svelte
+msgid "Clear {0}?"
+msgstr "{0}をクリアしますか？"
+
+#: src/routes/(app)/taproom/Look.svelte
+msgid "This removes all day changes and events in this month. You cannot undo this."
+msgstr "この月の日ごとの変更とイベントをすべて削除します。元に戻せません。"
+
+#: src/routes/(app)/taproom/Look.svelte
+msgid "Clear month"
+msgstr "クリアする"
+
+#: src/routes/(app)/taproom/Poster.svelte
+msgid "Open"
+msgstr "営業"
+
+#: src/routes/(app)/taproom/Poster.svelte
+#: src/routes/(app)/taproom/UsualWeek.svelte
+msgid "Closed"
+msgstr "休業"
+
+#. 0: date; 1: hours; 2: events
+#: src/routes/(app)/taproom/Poster.svelte
+msgid "Edit {0}, {1}, {2}"
+msgstr "{0}を編集、{1}、{2}"
+
+#. 0: date; 1: hours
+#: src/routes/(app)/taproom/Poster.svelte
+msgid "Edit {0}, {1}"
+msgstr "{0}を編集、{1}"
+
+#: src/routes/(app)/taproom/UsualWeek.svelte
+msgid "Usual week"
+msgstr "通常の1週間"
+
+#: src/routes/(app)/taproom/UsualWeek.svelte
+msgid "These hours fill every month. A change to one day stays as you set it."
+msgstr "この時間が毎月に反映されます。日ごとに変更した内容はそのまま残ります。"
+
+#. 0: name
+#: src/routes/(app)/taproom/UsualWeek.svelte
+msgid "{0} opens"
+msgstr "{0}の開店時刻"
+
+#. 0: name
+#: src/routes/(app)/taproom/UsualWeek.svelte
+msgid "{0} closes"
+msgstr "{0}の閉店時刻"
+
+#: src/routes/(app)/taproom/taproom.svelte.ts
+msgid "This browser cannot save your changes. Save the picture before you close the page."
+msgstr "このブラウザでは変更を保存できません。ページを閉じる前に画像を保存してください。"
+
+#. 0: filename
+#: src/routes/(app)/taproom/taproom.svelte.ts
+msgid "Saved {0}"
+msgstr "{0} を保存しました"
+
+#: src/routes/(app)/taproom/taproom.svelte.ts
+msgid "The picture was not saved. Please try again."
+msgstr "画像を保存できませんでした。もう一度お試しください。"
+
+#: src/routes/(app)/taproom/Look.svelte
+msgid "Logo file"
+msgstr "ロゴのファイル"
+
+#: src/routes/(app)/taproom/Look.svelte
+msgid "Change logo"
+msgstr "ロゴを変更"
+
+#: src/routes/(app)/taproom/Look.svelte
+msgid "Choose logo"
+msgstr "ロゴを選択"
+
+#: src/routes/(app)/taproom/Look.svelte
+msgid "<0/> Remove logo"
+msgstr "<0/> ロゴを削除"
+
+#: src/routes/(app)/taproom/Look.svelte
+msgid "Logo"
+msgstr "ロゴ"
+
+#: src/routes/(app)/taproom/Look.svelte
+msgid "SVG or PNG, 500 KB or less. It stays in this browser. A light logo is easiest to see."
+msgstr "SVGまたはPNG、500 KBまで。ロゴはこのブラウザにだけ保存されます。明るい色のロゴが見やすくなります。"
+
+#: src/routes/(app)/taproom/taproom.svelte.ts
+msgid "This logo does not work. Pick an SVG or PNG file of 500 KB or less."
+msgstr "このロゴは使えません。500 KB以下のSVGまたはPNGファイルを選んでください。"
+
+#: src/routes/(app)/taproom/Look.svelte
+msgid "Look"
+msgstr "デザイン"

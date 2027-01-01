@@ -1,0 +1,161 @@
+import { toast } from 'svelte-sonner';
+import { downloadBlob } from '#lib/download.js';
+import { drawPoster, posterText } from '#lib/taproom/draw-poster.js';
+import { loadLogo, readLogo } from '#lib/taproom/logo.js';
+import { loadPosterFonts } from '#lib/taproom/poster-fonts.js';
+import {
+	clearMonth as clearMonthDays,
+	closeRange,
+	shiftMonth,
+	toDateKey,
+	type CloseRangeResult,
+	type DayEntry,
+	type DayMode,
+	type TaproomEvent
+} from '#lib/taproom/schedule.js';
+import { loadTaproom, saveTaproom, type TaproomData } from '#lib/taproom/storage.js';
+
+const toPng = (canvas: HTMLCanvasElement): Promise<Blob | null> =>
+	new Promise((done) => canvas.toBlob(done, 'image/png'));
+
+const createTaproom = () => {
+	const data = $state<TaproomData>(loadTaproom());
+	let selectedDay = $state<number | null>(null);
+	let saving = $state(false);
+
+	const selectedKey = $derived(
+		selectedDay === null ? null : toDateKey(data.year, data.month, selectedDay)
+	);
+	const entry = $derived<DayEntry | undefined>(selectedKey ? data.days[selectedKey] : undefined);
+	const mode = $derived<DayMode>(entry?.mode ?? 'usual');
+
+	// Every change goes to localStorage. The state lives as long as the app, so no cleanup.
+	$effect.root(() => {
+		$effect(() => {
+			try {
+				saveTaproom(data);
+			} catch {
+				toast.error(
+					'This browser cannot save your changes. Save the picture before you close the page.',
+					{ id: 'taproom-storage' }
+				);
+			}
+		});
+	});
+
+	const showMonth = (year: number, month: number) => {
+		data.year = year;
+		data.month = month;
+		selectedDay = null;
+	};
+
+	const moveMonth = (by: number) => {
+		const next = shiftMonth(data.year, data.month, by);
+		showMonth(next.year, next.month);
+	};
+
+	const selectDay = (day: number) => {
+		selectedDay = day;
+	};
+
+	/** The stored entry of the picked day. Makes one when the day has no changes yet. */
+	const ensureEntry = (): DayEntry | null => {
+		if (selectedDay === null || !selectedKey) return null;
+		const usual = data.week[new Date(data.year, data.month, selectedDay).getDay()];
+		data.days[selectedKey] ??= { mode: 'usual', from: usual.from, to: usual.to, events: [] };
+		return data.days[selectedKey];
+	};
+
+	const setMode = (next: DayMode) => {
+		const own = ensureEntry();
+		if (own) own.mode = next;
+	};
+
+	const addEvent = () => {
+		ensureEntry()?.events.push({ title: '', short: '', time: '', end: '', info: '' });
+	};
+
+	const removeEvent = (event: TaproomEvent) => {
+		if (entry) entry.events = entry.events.filter((e) => e !== event);
+	};
+
+	const closeDays = (from: string, to: string): CloseRangeResult => {
+		const result = closeRange($state.snapshot(data), from, to);
+		if (result.ok) {
+			data.days = result.days;
+			const [year, month] = from.split('-').map(Number);
+			showMonth(year, month - 1);
+		}
+		return result;
+	};
+
+	const clearMonth = () => {
+		data.days = clearMonthDays($state.snapshot(data.days), data.year, data.month);
+	};
+
+	const setLogo = async (file: File) => {
+		try {
+			data.logo = await readLogo(file);
+		} catch {
+			toast.error('This logo does not work. Pick an SVG or PNG file of 500 KB or less.');
+		}
+	};
+
+	const removeLogo = () => {
+		data.logo = '';
+	};
+
+	const savePicture = async () => {
+		saving = true;
+		try {
+			const poster = $state.snapshot(data);
+			const [logo] = await Promise.all([
+				loadLogo(poster.logo),
+				loadPosterFonts(posterText(poster))
+			]);
+			const canvas = document.createElement('canvas');
+			drawPoster(canvas.getContext('2d')!, poster, logo);
+			const blob = await toPng(canvas);
+			if (!blob) throw new Error('The canvas gave no picture');
+			const month = toDateKey(poster.year, poster.month, 1).slice(0, 7);
+			const filename = `taproom-hours-${month}-${poster.format}.png`;
+			downloadBlob(blob, filename);
+			toast.success(`Saved ${filename}`);
+		} catch {
+			toast.error('The picture was not saved. Please try again.');
+		} finally {
+			saving = false;
+		}
+	};
+
+	return {
+		/** Change its fields directly. Each change is saved. */
+		data,
+		get selectedDay() {
+			return selectedDay;
+		},
+		/** Changes to the picked day, if it has any. */
+		get entry() {
+			return entry;
+		},
+		get mode() {
+			return mode;
+		},
+		get saving() {
+			return saving;
+		},
+		moveMonth,
+		selectDay,
+		setMode,
+		addEvent,
+		removeEvent,
+		closeDays,
+		clearMonth,
+		setLogo,
+		removeLogo,
+		savePicture
+	};
+};
+
+const taproom = createTaproom();
+export const useTaproom = () => taproom;
