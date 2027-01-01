@@ -595,6 +595,7 @@ msgstr "住所を検索"
 msgid "Filter {0}"
 msgstr "{0}を絞り込む"
 
+#: src/lib/components/HelpPopover.svelte
 #: src/routes/(app)/taproom/+page.svelte
 msgid "Make a picture of your taproom's hours and events."
 msgstr "タップルームの営業時間とイベントの画像を作成します。"
@@ -645,6 +646,7 @@ msgstr "{0}を編集中"
 msgid "The list has room for {0} events. {1} not shown."
 msgstr "リストに表示できるイベントは{0}件までです。{1}件は表示されていません。"
 
+#: src/lib/components/HelpPopover.svelte
 #: src/routes/(app)/taproom/+page.svelte
 msgid "Taproom Calendar"
 msgstr "タップルームカレンダー"
@@ -658,9 +660,11 @@ msgid "Use this for holidays and other special closed days. Events on these days
 msgstr "連休や臨時休業に使います。期間中のイベントはそのまま残ります。"
 
 #: src/routes/(app)/taproom/CloseDays.svelte
+#: src/routes/(app)/taproom/CloseDays.svelte
 msgid "First day"
 msgstr "開始日"
 
+#: src/routes/(app)/taproom/CloseDays.svelte
 #: src/routes/(app)/taproom/CloseDays.svelte
 msgid "Last day"
 msgstr "終了日"
@@ -704,9 +708,11 @@ msgid "Taproom closed"
 msgstr "休業"
 
 #: src/routes/(app)/taproom/DayEditor.svelte
+#: src/routes/(app)/taproom/DayEditor.svelte
 msgid "Opens"
 msgstr "開店"
 
+#: src/routes/(app)/taproom/DayEditor.svelte
 #: src/routes/(app)/taproom/DayEditor.svelte
 msgid "Closes"
 msgstr "閉店"
@@ -720,9 +726,11 @@ msgid "Short name in the glass (optional)"
 msgstr "グラスに表示する短い名前（任意）"
 
 #: src/routes/(app)/taproom/DayEditor.svelte
+#: src/routes/(app)/taproom/DayEditor.svelte
 msgid "Starts"
 msgstr "開始"
 
+#: src/routes/(app)/taproom/DayEditor.svelte
 #: src/routes/(app)/taproom/DayEditor.svelte
 msgid "Ends (optional)"
 msgstr "終了（任意）"
@@ -757,6 +765,7 @@ msgid "Beer garden blue"
 msgstr "ビアガーデンブルー"
 
 #: src/routes/(app)/taproom/Look.svelte
+#: src/routes/(app)/taproom/Look.svelte
 msgid "Colors"
 msgstr "配色"
 
@@ -769,9 +778,11 @@ msgid "12-hour (3–10pm)"
 msgstr "12時間（3–10pm）"
 
 #: src/routes/(app)/taproom/Look.svelte
+#: src/routes/(app)/taproom/Look.svelte
 msgid "Clock"
 msgstr "時刻の表示"
 
+#: src/routes/(app)/taproom/Look.svelte
 #: src/routes/(app)/taproom/Look.svelte
 msgid "Week starts on"
 msgstr "週の始まり"
@@ -878,3 +889,35 @@ msgstr "エールゴールド"
 #: src/routes/(app)/taproom/Look.svelte
 msgid "SVG or PNG, 500 KB or less. It stays in this browser. Check that it is easy to see on your colors."
 msgstr "SVGまたはPNG、500 KBまで。ロゴはこのブラウザにだけ保存されます。選んだ配色で見やすいか確認してください。"
+
+#: src/lib/components/HelpPopover.svelte
+msgid "Set your usual week (one-time setup)"
+msgstr "通常の1週間を設定（最初の1回のみ）"
+
+#: src/lib/components/HelpPopover.svelte
+msgid "Click a day to change its hours or add an event"
+msgstr "日付をクリックして、営業時間の変更やイベントの追加をする"
+
+#: src/lib/components/HelpPopover.svelte
+msgid "Choose the colors and add your logo"
+msgstr "配色を選び、ロゴを追加"
+
+#: src/lib/components/HelpPopover.svelte
+msgid "Pick the picture size and save the picture"
+msgstr "画像サイズを選び、画像を保存"
+
+#: src/lib/components/HelpPopover.svelte
+msgid "Your hours, events, and logo are saved in this browser only"
+msgstr "営業時間、イベント、ロゴはこのブラウザにのみ保存されます"
+
+#: src/lib/components/HelpPopover.svelte
+msgid "Use “Close for some days” for holidays"
+msgstr "連休などの休みには「まとめて休業」を使います"
+
+#: src/lib/components/HelpPopover.svelte
+msgid "A day with different hours gets another beer color"
+msgstr "営業時間が通常と違う日は、ビールの色が変わります"
+
+#: src/routes/(app)/taproom/TimePicker.svelte
+msgid "No time"
+msgstr "時間なし"

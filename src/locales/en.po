@@ -595,6 +595,7 @@ msgstr "Look up address"
 msgid "Filter {0}"
 msgstr "Filter {0}"
 
+#: src/lib/components/HelpPopover.svelte
 #: src/routes/(app)/taproom/+page.svelte
 msgid "Make a picture of your taproom's hours and events."
 msgstr "Make a picture of your taproom's hours and events."
@@ -645,6 +646,7 @@ msgstr "Editing {0}"
 msgid "The list has room for {0} events. {1} not shown."
 msgstr "The list has room for {0} events. {1} not shown."
 
+#: src/lib/components/HelpPopover.svelte
 #: src/routes/(app)/taproom/+page.svelte
 msgid "Taproom Calendar"
 msgstr "Taproom Calendar"
@@ -658,9 +660,11 @@ msgid "Use this for holidays and other special closed days. Events on these days
 msgstr "Use this for holidays and other special closed days. Events on these days stay."
 
 #: src/routes/(app)/taproom/CloseDays.svelte
+#: src/routes/(app)/taproom/CloseDays.svelte
 msgid "First day"
 msgstr "First day"
 
+#: src/routes/(app)/taproom/CloseDays.svelte
 #: src/routes/(app)/taproom/CloseDays.svelte
 msgid "Last day"
 msgstr "Last day"
@@ -704,9 +708,11 @@ msgid "Taproom closed"
 msgstr "Taproom closed"
 
 #: src/routes/(app)/taproom/DayEditor.svelte
+#: src/routes/(app)/taproom/DayEditor.svelte
 msgid "Opens"
 msgstr "Opens"
 
+#: src/routes/(app)/taproom/DayEditor.svelte
 #: src/routes/(app)/taproom/DayEditor.svelte
 msgid "Closes"
 msgstr "Closes"
@@ -720,9 +726,11 @@ msgid "Short name in the glass (optional)"
 msgstr "Short name in the glass (optional)"
 
 #: src/routes/(app)/taproom/DayEditor.svelte
+#: src/routes/(app)/taproom/DayEditor.svelte
 msgid "Starts"
 msgstr "Starts"
 
+#: src/routes/(app)/taproom/DayEditor.svelte
 #: src/routes/(app)/taproom/DayEditor.svelte
 msgid "Ends (optional)"
 msgstr "Ends (optional)"
@@ -757,6 +765,7 @@ msgid "Beer garden blue"
 msgstr "Beer garden blue"
 
 #: src/routes/(app)/taproom/Look.svelte
+#: src/routes/(app)/taproom/Look.svelte
 msgid "Colors"
 msgstr "Colors"
 
@@ -769,9 +778,11 @@ msgid "12-hour (3–10pm)"
 msgstr "12-hour (3–10pm)"
 
 #: src/routes/(app)/taproom/Look.svelte
+#: src/routes/(app)/taproom/Look.svelte
 msgid "Clock"
 msgstr "Clock"
 
+#: src/routes/(app)/taproom/Look.svelte
 #: src/routes/(app)/taproom/Look.svelte
 msgid "Week starts on"
 msgstr "Week starts on"
@@ -878,3 +889,35 @@ msgstr "Ale gold"
 #: src/routes/(app)/taproom/Look.svelte
 msgid "SVG or PNG, 500 KB or less. It stays in this browser. Check that it is easy to see on your colors."
 msgstr "SVG or PNG, 500 KB or less. It stays in this browser. Check that it is easy to see on your colors."
+
+#: src/lib/components/HelpPopover.svelte
+msgid "Set your usual week (one-time setup)"
+msgstr "Set your usual week (one-time setup)"
+
+#: src/lib/components/HelpPopover.svelte
+msgid "Click a day to change its hours or add an event"
+msgstr "Click a day to change its hours or add an event"
+
+#: src/lib/components/HelpPopover.svelte
+msgid "Choose the colors and add your logo"
+msgstr "Choose the colors and add your logo"
+
+#: src/lib/components/HelpPopover.svelte
+msgid "Pick the picture size and save the picture"
+msgstr "Pick the picture size and save the picture"
+
+#: src/lib/components/HelpPopover.svelte
+msgid "Your hours, events, and logo are saved in this browser only"
+msgstr "Your hours, events, and logo are saved in this browser only"
+
+#: src/lib/components/HelpPopover.svelte
+msgid "Use “Close for some days” for holidays"
+msgstr "Use “Close for some days” for holidays"
+
+#: src/lib/components/HelpPopover.svelte
+msgid "A day with different hours gets another beer color"
+msgstr "A day with different hours gets another beer color"
+
+#: src/routes/(app)/taproom/TimePicker.svelte
+msgid "No time"
+msgstr "No time"

@@ -11,6 +11,7 @@
 	import { DEFAULT_SHORT_NAME } from '#lib/taproom/draw-poster.js';
 	import type { DayMode, TaproomEvent } from '#lib/taproom/schedule.js';
 	import { useTaproom } from './taproom.svelte';
+	import TimePicker from './TimePicker.svelte';
 
 	let { day }: { day: number } = $props();
 
@@ -62,11 +63,11 @@
 		<div class="grid grid-cols-2 gap-3">
 			<div class="flex flex-col gap-1">
 				<Label for="day-from">Opens</Label>
-				<Input id="day-from" type="time" bind:value={entry.from} />
+				<TimePicker id="day-from" label="Opens" bind:value={entry.from} />
 			</div>
 			<div class="flex flex-col gap-1">
 				<Label for="day-to">Closes</Label>
-				<Input id="day-to" type="time" bind:value={entry.to} />
+				<TimePicker id="day-to" label="Closes" bind:value={entry.to} />
 			</div>
 		</div>
 	{/if}
@@ -90,11 +91,11 @@
 			<div class="grid grid-cols-2 gap-3">
 				<div class="flex flex-col gap-1">
 					<Label for="event-{i}-time">Starts</Label>
-					<Input id="event-{i}-time" type="time" bind:value={event.time} />
+					<TimePicker id="event-{i}-time" label="Starts" optional bind:value={event.time} />
 				</div>
 				<div class="flex flex-col gap-1">
 					<Label for="event-{i}-end">Ends (optional)</Label>
-					<Input id="event-{i}-end" type="time" bind:value={event.end} />
+					<TimePicker id="event-{i}-end" label="Ends (optional)" optional bind:value={event.end} />
 				</div>
 			</div>
 			<div class="flex flex-col gap-1">

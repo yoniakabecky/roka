@@ -6,13 +6,14 @@
 	import PointerIcon from '@lucide/svelte/icons/pointer';
 	import { page } from '$app/state';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import { NativeSelect, NativeSelectOption } from '#lib/components/ui/native-select/index.js';
 	import { dayText, monthText } from '#lib/taproom/date-text.js';
 	import { hiddenEventCount, MAX_LISTED_EVENTS } from '#lib/taproom/draw-poster.js';
+	import type { TaproomData } from '#lib/taproom/storage.js';
 	import CloseDays from './CloseDays.svelte';
 	import DayEditor from './DayEditor.svelte';
 	import Poster from './Poster.svelte';
 	import Look from './Look.svelte';
+	import PickOne from './PickOne.svelte';
 	import UsualWeek from './UsualWeek.svelte';
 	import { useTaproom } from './taproom.svelte';
 
@@ -20,6 +21,12 @@
 	const { data } = taproom;
 
 	const hidden = $derived(hiddenEventCount(data));
+
+	// Derived, so that the words follow the language.
+	const formats = $derived<{ value: TaproomData['format']; label: string }[]>([
+		{ value: 'post', label: 'Post, 1080 × 1350' },
+		{ value: 'story', label: 'Story, 1080 × 1920' }
+	]);
 
 	let dayEditor = $state<HTMLElement>();
 
@@ -63,10 +70,7 @@
 			>
 				<ChevronRightIcon />
 			</Button>
-			<NativeSelect aria-label="Picture size" bind:value={data.format}>
-				<NativeSelectOption value="post">Post, 1080 × 1350</NativeSelectOption>
-				<NativeSelectOption value="story">Story, 1080 × 1920</NativeSelectOption>
-			</NativeSelect>
+			<PickOne label="Picture size" class="w-44" options={formats} bind:value={data.format} />
 			<Button onclick={taproom.savePicture} disabled={taproom.saving}>
 				<DownloadIcon />
 				{taproom.saving ? 'Saving…' : 'Save picture'}
@@ -76,13 +80,13 @@
 		<!-- Always one line high, so the picture does not move when a day is picked. -->
 		<p
 			class={[
-				'flex items-center gap-2 rounded-md border px-3 py-1.5 text-sm',
+				'flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs',
 				taproom.selectedDay === null
 					? 'border-primary bg-primary/10 font-medium'
 					: 'border-transparent text-muted-foreground'
 			]}
 		>
-			<PointerIcon class="size-4 shrink-0" />
+			<PointerIcon class="size-3.5 shrink-0" />
 			{#if taproom.selectedDay === null}
 				Click a day to change its hours or add an event.
 			{:else}

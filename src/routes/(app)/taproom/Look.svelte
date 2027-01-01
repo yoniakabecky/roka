@@ -10,10 +10,12 @@
 		DialogTitle
 	} from '#lib/components/ui/dialog/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
-	import { NativeSelect, NativeSelectOption } from '#lib/components/ui/native-select/index.js';
 	import { monthText, weekdayText } from '#lib/taproom/date-text.js';
+	import type { Clock } from '#lib/taproom/schedule.js';
+	import type { ThemeName } from '#lib/taproom/storage.js';
 	import ImageIcon from '@lucide/svelte/icons/image';
 	import Trash2Icon from '@lucide/svelte/icons/trash-2';
+	import PickOne from './PickOne.svelte';
 	import { useTaproom } from './taproom.svelte';
 
 	const taproom = useTaproom();
@@ -23,6 +25,25 @@
 	let logoInput = $state<HTMLInputElement>();
 
 	const month = $derived(monthText(page.data.locale, data.year, data.month));
+
+	// Derived, so that the words follow the language.
+	const themes = $derived<{ value: ThemeName; label: string }[]>([
+		{ value: 'bottle', label: 'Bottle green' },
+		{ value: 'stout', label: 'Stout brown' },
+		{ value: 'sky', label: 'Beer garden blue' },
+		{ value: 'gold', label: 'Ale gold' }
+	]);
+	const clocks = $derived<{ value: Clock; label: string }[]>([
+		// wuchale skips text that starts with a number, if it has no comment.
+		{ value: '24', label: /* @wc-include */ '24-hour (15–22)' },
+		{ value: '12', label: /* @wc-include */ '12-hour (3–10pm)' }
+	]);
+	const weekStarts = $derived(
+		([1, 0] as const).map((day) => ({
+			value: `${day}` as const,
+			label: weekdayText(page.data.locale, day)
+		}))
+	);
 
 	const pickLogo = async (e: Event & { currentTarget: HTMLInputElement }) => {
 		const input = e.currentTarget;
@@ -71,26 +92,20 @@
 	<div class="grid grid-cols-2 gap-3">
 		<div class="flex flex-col gap-1">
 			<Label for="taproom-theme">Colors</Label>
-			<NativeSelect id="taproom-theme" class="w-full" bind:value={data.theme}>
-				<NativeSelectOption value="bottle">Bottle green</NativeSelectOption>
-				<NativeSelectOption value="stout">Stout brown</NativeSelectOption>
-				<NativeSelectOption value="sky">Beer garden blue</NativeSelectOption>
-				<NativeSelectOption value="gold">Ale gold</NativeSelectOption>
-			</NativeSelect>
+			<PickOne id="taproom-theme" label="Colors" options={themes} bind:value={data.theme} />
 		</div>
 		<div class="flex flex-col gap-1">
 			<Label for="taproom-clock">Clock</Label>
-			<NativeSelect id="taproom-clock" class="w-full" bind:value={data.clock}>
-				<NativeSelectOption value="24">24-hour (15–22)</NativeSelectOption>
-				<NativeSelectOption value="12">12-hour (3–10pm)</NativeSelectOption>
-			</NativeSelect>
+			<PickOne id="taproom-clock" label="Clock" options={clocks} bind:value={data.clock} />
 		</div>
 		<div class="flex flex-col gap-1">
 			<Label for="taproom-week-start">Week starts on</Label>
-			<NativeSelect id="taproom-week-start" class="w-full" bind:value={data.weekStart}>
-				<NativeSelectOption value={1}>{weekdayText(page.data.locale, 1)}</NativeSelectOption>
-				<NativeSelectOption value={0}>{weekdayText(page.data.locale, 0)}</NativeSelectOption>
-			</NativeSelect>
+			<PickOne
+				id="taproom-week-start"
+				label="Week starts on"
+				options={weekStarts}
+				bind:value={() => `${data.weekStart}`, (v) => (data.weekStart = v === '0' ? 0 : 1)}
+			/>
 		</div>
 	</div>
 

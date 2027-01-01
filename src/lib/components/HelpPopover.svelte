@@ -36,6 +36,21 @@
 				'Sender info is saved in your browser',
 				'If address is English, click edit and select custom. Use zip code lookup to auto-fill city and town in Japanese'
 			]
+		},
+		'/taproom': {
+			title: 'Taproom Calendar',
+			description: "Make a picture of your taproom's hours and events.",
+			steps: [
+				'Set your usual week (one-time setup)',
+				'Click a day to change its hours or add an event',
+				'Choose the colors and add your logo',
+				'Pick the picture size and save the picture'
+			],
+			tips: [
+				'Your hours, events, and logo are saved in this browser only',
+				'Use “Close for some days” for holidays',
+				'A day with different hours gets another beer color'
+			]
 		}
 	};
 

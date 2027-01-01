@@ -1,4 +1,26 @@
+import type { Page } from '@playwright/test';
 import { test, expect, toast } from './fixtures';
+
+/** A select, a time picker or a date picker. Its name has the label and then the picked value. */
+const picker = (page: Page, label: string) => {
+	const name = new RegExp(`^${label}, `);
+	return page.getByRole('combobox', { name }).or(page.getByRole('button', { name }));
+};
+
+const pick = async (page: Page, label: string, option: string) => {
+	await picker(page, label).click();
+	await page.getByRole('option', { name: option, exact: true }).click();
+};
+
+const calendar = (page: Page) => page.locator('[data-slot="popover-content"]');
+
+const pickDate = async (page: Page, label: string, day: string, { nextMonth = false } = {}) => {
+	await picker(page, label).click();
+	if (nextMonth) await calendar(page).getByRole('button', { name: 'Next' }).click();
+	await calendar(page).getByRole('button', { name: day }).click();
+	await page.keyboard.press('Escape');
+	await expect(calendar(page)).toBeHidden();
+};
 
 test.beforeEach(async ({ page }) => {
 	await page.clock.setFixedTime(new Date(2026, 0, 15));
@@ -13,13 +35,23 @@ test('has no link to the page, only people with the URL find it', async ({ page 
 	}
 });
 
+test('shows how to use the page', async ({ page }) => {
+	await page.getByRole('button', { name: 'Help' }).hover();
+	await expect(page.getByText('Set your usual week (one-time setup)')).toBeVisible();
+});
+
+test('sets the hours of the usual week', async ({ page }) => {
+	await pick(page, 'Friday opens', '16:30');
+	await expect(page.getByRole('button', { name: 'Edit January 16, 16:30–23' })).toBeVisible();
+});
+
 test('changes the hours of one day and keeps them after a reload', async ({ page }) => {
 	await expect(page.getByText('Click a day to change its hours')).toBeVisible();
 	await page.getByRole('button', { name: 'Edit January 16, 15–23' }).click();
 	await expect(page.getByText('Click a day to change its hours')).toBeHidden();
 	await page.getByRole('radio', { name: 'Different hours' }).click();
-	await page.getByLabel('Opens', { exact: true }).fill('12:00');
-	await page.getByLabel('Closes', { exact: true }).fill('00:00');
+	await pick(page, 'Opens', '12:00');
+	await pick(page, 'Closes', '00:00');
 	await expect(page.getByRole('button', { name: 'Edit January 16, 12–24' })).toBeVisible();
 
 	await page.reload();
@@ -32,14 +64,16 @@ test('adds an event with the keyboard and keeps it after a reload', async ({ pag
 	await page.getByRole('button', { name: 'Add event' }).press('Enter');
 	await expect(page.getByLabel('Event name')).toBeFocused();
 	await page.keyboard.type('生演奏 Live');
-	await page.getByLabel('Starts', { exact: true }).fill('19:00');
+	await pick(page, 'Starts', '19:00');
 	await expect(
 		page.getByRole('button', { name: 'Edit January 17, 12–23, 生演奏 Live' })
 	).toBeVisible();
 
 	await page.reload();
 	await page.getByRole('button', { name: 'Edit January 17, 12–23, 生演奏 Live' }).click();
-	await expect(page.getByLabel('Starts', { exact: true })).toHaveValue('19:00');
+	await expect(picker(page, 'Starts')).toHaveText('19:00');
+	await pick(page, 'Starts', 'No time');
+	await expect(picker(page, 'Starts')).toHaveText('No time');
 	await page.getByRole('button', { name: 'Remove event' }).click();
 	await expect(
 		page.getByRole('button', { name: 'Edit January 17, 12–23', exact: true })
@@ -47,8 +81,9 @@ test('adds an event with the keyboard and keeps it after a reload', async ({ pag
 });
 
 test('closes a range across two months and keeps it after a reload', async ({ page }) => {
-	await page.getByLabel('First day').fill('2026-01-30');
-	await page.getByLabel('Last day').fill('2026-02-01');
+	await pickDate(page, 'First day', 'January 30, 2026');
+	await expect(picker(page, 'Last day')).toHaveText('Jan 30, 2026');
+	await pickDate(page, 'Last day', 'February 1, 2026', { nextMonth: true });
 	await page.getByRole('button', { name: 'Close these days' }).click();
 	await expect(page.getByText('Closed 3 day(s).')).toBeVisible();
 
@@ -76,11 +111,11 @@ test('clears the month only after a confirmation', async ({ page }) => {
 });
 
 test('keeps the clock and the week start after a reload', async ({ page }) => {
-	await page.getByLabel('Clock').selectOption('12');
-	await page.getByLabel('Week starts on').selectOption('Sunday');
+	await pick(page, 'Clock', '12-hour (3–10pm)');
+	await pick(page, 'Week starts on', 'Sunday');
 	await page.reload();
 	await expect(page.getByRole('button', { name: 'Edit January 16, 3–11pm' })).toBeVisible();
-	await expect(page.getByLabel('Week starts on').locator('option:checked')).toHaveText('Sunday');
+	await expect(picker(page, 'Week starts on')).toHaveText('Sunday');
 });
 
 test('keeps the logo after a reload, and removes it', async ({ page }) => {
@@ -95,12 +130,12 @@ test('keeps the logo after a reload, and removes it', async ({ page }) => {
 	await expect(page.getByRole('button', { name: 'Choose logo' })).toBeVisible();
 });
 
-for (const { format, height } of [
-	{ format: 'post', height: 1350 },
-	{ format: 'story', height: 1920 }
+for (const { format, label, height } of [
+	{ format: 'post', label: 'Post, 1080 × 1350', height: 1350 },
+	{ format: 'story', label: 'Story, 1080 × 1920', height: 1920 }
 ]) {
 	test(`downloads the ${format} as a PNG`, async ({ page }) => {
-		await page.getByLabel('Picture size').selectOption(format);
+		await pick(page, 'Picture size', label);
 		const downloadPromise = page.waitForEvent('download');
 		await page.getByRole('button', { name: 'Save picture' }).click();
 		const download = await downloadPromise;

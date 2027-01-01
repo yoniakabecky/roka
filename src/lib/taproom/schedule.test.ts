@@ -13,7 +13,8 @@ import {
 	toDateKey,
 	type DayEntry,
 	type Schedule,
-	type TaproomEvent
+	type TaproomEvent,
+	timeChoices
 } from './schedule';
 
 // January 2026 starts on a Thursday. Months are 0-based, as in Date.
@@ -258,5 +259,21 @@ describe('month math', () => {
 	it('has other empty places when the week starts on Sunday', () => {
 		expect(monthGrid(2026, 1, 0)).toEqual({ lead: 0, days: 28, rows: 4 });
 		expect(monthGrid(2026, 1, 1)).toEqual({ lead: 6, days: 28, rows: 5 });
+	});
+});
+
+describe('timeChoices', () => {
+	it('has every quarter of an hour of the day', () => {
+		const times = timeChoices('');
+		expect(times).toHaveLength(96);
+		expect(times.slice(0, 3)).toEqual(['00:00', '00:15', '00:30']);
+		expect(times.at(-1)).toBe('23:45');
+	});
+
+	it('keeps a saved time that is between two quarters', () => {
+		const times = timeChoices('19:10');
+		expect(times).toHaveLength(97);
+		expect(times.slice(76, 79)).toEqual(['19:00', '19:10', '19:15']);
+		expect(timeChoices('19:15')).toHaveLength(96);
 	});
 });
