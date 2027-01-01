@@ -1,0 +1,120 @@
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { createUsualWeek } from './schedule';
+import { loadTaproom, saveTaproom, type TaproomData } from './storage';
+
+const KEY = 'roka_taproom';
+
+const DEFAULTS: TaproomData = {
+	year: 2026,
+	month: 0,
+	format: 'post',
+	logo: '',
+	theme: 'bottle',
+	clock: '24',
+	weekStart: 1,
+	week: createUsualWeek(),
+	days: {}
+};
+
+const SAVED: TaproomData = {
+	year: 2027,
+	month: 11,
+	format: 'story',
+	logo: 'data:image/png;base64,AAAA',
+	theme: 'sky',
+	clock: '12',
+	weekStart: 0,
+	week: createUsualWeek().map((d) => ({ ...d, open: true })),
+	days: {
+		'2027-12-24': {
+			mode: 'closed',
+			from: '15:00',
+			to: '22:00',
+			events: [{ title: 'Party', short: '', time: '19:00', end: '', info: '' }]
+		}
+	}
+};
+
+const createStorage = () => {
+	const store = new Map<string, string>();
+	return {
+		getItem: (key: string) => store.get(key) ?? null,
+		setItem: (key: string, value: string) => void store.set(key, value)
+	};
+};
+
+const store = (value: unknown) => localStorage.setItem(KEY, JSON.stringify(value));
+
+beforeEach(() => {
+	vi.useFakeTimers();
+	vi.setSystemTime(new Date(2026, 0, 15));
+	vi.stubGlobal('localStorage', createStorage());
+});
+
+afterEach(() => {
+	vi.useRealTimers();
+	vi.unstubAllGlobals();
+});
+
+describe('loadTaproom', () => {
+	it('starts with this month, the usual week and no events', () => {
+		expect(loadTaproom()).toEqual(DEFAULTS);
+	});
+
+	it('returns what was saved', () => {
+		saveTaproom(SAVED);
+		expect(loadTaproom()).toEqual(SAVED);
+	});
+
+	it('fills missing fields', () => {
+		store({ theme: 'sky' });
+		expect(loadTaproom()).toEqual({ ...DEFAULTS, theme: 'sky' });
+	});
+
+	it('returns the defaults when the JSON is broken', () => {
+		localStorage.setItem(KEY, '{not json');
+		expect(loadTaproom()).toEqual(DEFAULTS);
+	});
+
+	it.each([null, 7, 'text', []])('returns the defaults when the stored value is %j', (value) => {
+		store(value);
+		expect(loadTaproom()).toEqual(DEFAULTS);
+	});
+
+	it.each([
+		['year', '2026'],
+		['month', 12],
+		['format', 'reel'],
+		['logo', 'https://example.com/logo.svg'],
+		['theme', 'pink'],
+		['clock', 24],
+		['weekStart', 3],
+		['week', []],
+		['week', [null, null, null, null, null, null, null]],
+		['days', 'none']
+	])('uses the default when only %s is broken (%j)', (field, value) => {
+		store({ ...SAVED, [field]: value });
+		expect(loadTaproom()).toEqual({ ...SAVED, [field]: DEFAULTS[field as keyof TaproomData] });
+	});
+
+	it('drops broken days and broken events but keeps the good ones', () => {
+		const good = SAVED.days['2027-12-24'];
+		store({
+			...SAVED,
+			days: {
+				'2027-12-24': { ...good, events: [null, { title: 5 }, ...good.events] },
+				'2027-12-25': null,
+				'2027-12-26': { ...good, mode: 'maybe' },
+				'2027-12-27': { ...good, events: 'none' }
+			}
+		});
+		expect(loadTaproom().days).toEqual({ '2027-12-24': good });
+	});
+
+	it('returns new objects each time so callers cannot change the defaults', () => {
+		const first = loadTaproom();
+		first.week[0].open = false;
+		first.days['2026-01-01'] = SAVED.days['2027-12-24'];
+		expect(loadTaproom()).toEqual(DEFAULTS);
+	});
+});
