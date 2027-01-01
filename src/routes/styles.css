@@ -125,6 +125,10 @@
 		@apply bg-background text-foreground;
 		min-width: 768px; /* desktop-only tool — prevents silent layout collapse on narrow viewports */
 	}
+	/* Pages that work on a phone opt out. */
+	body:has([data-phone-layout]) {
+		min-width: 0;
+	}
 	html {
 		@apply font-sans;
 	}

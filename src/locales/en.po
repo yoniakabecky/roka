@@ -252,6 +252,7 @@ msgstr "Preset name"
 
 #: src/routes/(app)/csv-studio/SaveFilterButton.svelte
 #: src/routes/(app)/ship/AddressEditModal.svelte
+#: src/routes/(app)/taproom/Look.svelte
 msgid "Cancel"
 msgstr "Cancel"
 
@@ -593,3 +594,284 @@ msgstr "Look up address"
 #: src/routes/(app)/csv-studio/CsvSidebar.svelte
 msgid "Filter {0}"
 msgstr "Filter {0}"
+
+#: src/routes/(app)/taproom/+page.svelte
+#: src/routes/+page.svelte
+msgid "Make a picture of your taproom's hours and events."
+msgstr "Make a picture of your taproom's hours and events."
+
+#: src/routes/(app)/taproom/+page.svelte
+msgid "Taproom Calendar - Roka"
+msgstr "Taproom Calendar - Roka"
+
+#: src/routes/(app)/taproom/+page.svelte
+msgid "Previous month"
+msgstr "Previous month"
+
+#: src/routes/(app)/taproom/+page.svelte
+msgid "Next month"
+msgstr "Next month"
+
+#: src/routes/(app)/taproom/+page.svelte
+msgid "Picture size"
+msgstr "Picture size"
+
+#: src/routes/(app)/taproom/+page.svelte
+msgid "Post, 1080 × 1350"
+msgstr "Post, 1080 × 1350"
+
+#: src/routes/(app)/taproom/+page.svelte
+msgid "Story, 1080 × 1920"
+msgstr "Story, 1080 × 1920"
+
+#: src/routes/(app)/taproom/+page.svelte
+msgid "Saving…"
+msgstr "Saving…"
+
+#: src/routes/(app)/taproom/+page.svelte
+msgid "Save picture"
+msgstr "Save picture"
+
+#: src/routes/(app)/taproom/+page.svelte
+msgid "Click a day to change its hours or add an event."
+msgstr "Click a day to change its hours or add an event."
+
+#. 0: dayText(page.data.locale, data.year, data.month, taproom.selectedDay)
+#: src/routes/(app)/taproom/+page.svelte
+msgid "Editing {0}"
+msgstr "Editing {0}"
+
+#. 0: MAX_LISTED_EVENTS; 1: hidden
+#: src/routes/(app)/taproom/+page.svelte
+msgid "The list has room for {0} events. {1} not shown."
+msgstr "The list has room for {0} events. {1} not shown."
+
+#: src/routes/(app)/taproom/+page.svelte
+msgid "Taproom Calendar"
+msgstr "Taproom Calendar"
+
+#: src/routes/(app)/taproom/CloseDays.svelte
+msgid "Close for some days"
+msgstr "Close for some days"
+
+#: src/routes/(app)/taproom/CloseDays.svelte
+msgid "Use this for holidays and other special closed days. Events on these days stay."
+msgstr "Use this for holidays and other special closed days. Events on these days stay."
+
+#: src/routes/(app)/taproom/CloseDays.svelte
+msgid "First day"
+msgstr "First day"
+
+#: src/routes/(app)/taproom/CloseDays.svelte
+msgid "Last day"
+msgstr "Last day"
+
+#: src/routes/(app)/taproom/CloseDays.svelte
+msgid "Close these days"
+msgstr "Close these days"
+
+#. 0: result.count
+#: src/routes/(app)/taproom/CloseDays.svelte
+msgid "Closed {0} day(s). To open a day again, pick it and choose “Usual hours”."
+msgstr "Closed {0} day(s). To open a day again, pick it and choose “Usual hours”."
+
+#: src/routes/(app)/taproom/CloseDays.svelte
+msgid "The last day is before the first day. Pick a later last day."
+msgstr "The last day is before the first day. Pick a later last day."
+
+#. 0: MAX_CLOSE_DAYS
+#: src/routes/(app)/taproom/CloseDays.svelte
+msgid "Pick {0} days or fewer."
+msgstr "Pick {0} days or fewer."
+
+#: src/routes/(app)/taproom/CloseDays.svelte
+msgid "Pick a first day and a last day."
+msgstr "Pick a first day and a last day."
+
+#: src/routes/(app)/taproom/DayEditor.svelte
+msgid "Hours for this day"
+msgstr "Hours for this day"
+
+#: src/routes/(app)/taproom/DayEditor.svelte
+msgid "Usual hours"
+msgstr "Usual hours"
+
+#: src/routes/(app)/taproom/DayEditor.svelte
+msgid "Different hours"
+msgstr "Different hours"
+
+#: src/routes/(app)/taproom/DayEditor.svelte
+msgid "Taproom closed"
+msgstr "Taproom closed"
+
+#: src/routes/(app)/taproom/DayEditor.svelte
+msgid "Opens"
+msgstr "Opens"
+
+#: src/routes/(app)/taproom/DayEditor.svelte
+msgid "Closes"
+msgstr "Closes"
+
+#: src/routes/(app)/taproom/DayEditor.svelte
+msgid "Event name"
+msgstr "Event name"
+
+#: src/routes/(app)/taproom/DayEditor.svelte
+msgid "Short name in the glass (optional)"
+msgstr "Short name in the glass (optional)"
+
+#: src/routes/(app)/taproom/DayEditor.svelte
+msgid "Starts"
+msgstr "Starts"
+
+#: src/routes/(app)/taproom/DayEditor.svelte
+msgid "Ends (optional)"
+msgstr "Ends (optional)"
+
+#: src/routes/(app)/taproom/DayEditor.svelte
+msgid "Details"
+msgstr "Details"
+
+#. 0: i + 1
+#: src/routes/(app)/taproom/DayEditor.svelte
+msgid "Event {0}"
+msgstr "Event {0}"
+
+#: src/routes/(app)/taproom/DayEditor.svelte
+msgid "<0/> Remove event"
+msgstr "<0/> Remove event"
+
+#: src/routes/(app)/taproom/DayEditor.svelte
+msgid "<0/> Add event"
+msgstr "<0/> Add event"
+
+#: src/routes/(app)/taproom/Look.svelte
+msgid "Bottle green"
+msgstr "Bottle green"
+
+#: src/routes/(app)/taproom/Look.svelte
+msgid "Stout brown"
+msgstr "Stout brown"
+
+#: src/routes/(app)/taproom/Look.svelte
+msgid "Beer garden blue"
+msgstr "Beer garden blue"
+
+#: src/routes/(app)/taproom/Look.svelte
+msgid "Colors"
+msgstr "Colors"
+
+#: src/routes/(app)/taproom/Look.svelte
+msgid "24-hour (15–22)"
+msgstr "24-hour (15–22)"
+
+#: src/routes/(app)/taproom/Look.svelte
+msgid "12-hour (3–10pm)"
+msgstr "12-hour (3–10pm)"
+
+#: src/routes/(app)/taproom/Look.svelte
+msgid "Clock"
+msgstr "Clock"
+
+#: src/routes/(app)/taproom/Look.svelte
+msgid "Week starts on"
+msgstr "Week starts on"
+
+#: src/routes/(app)/taproom/Look.svelte
+msgid "<0/> Clear this month"
+msgstr "<0/> Clear this month"
+
+#. 0: month
+#: src/routes/(app)/taproom/Look.svelte
+msgid "Clear {0}?"
+msgstr "Clear {0}?"
+
+#: src/routes/(app)/taproom/Look.svelte
+msgid "This removes all day changes and events in this month. You cannot undo this."
+msgstr "This removes all day changes and events in this month. You cannot undo this."
+
+#: src/routes/(app)/taproom/Look.svelte
+msgid "Clear month"
+msgstr "Clear month"
+
+#: src/routes/(app)/taproom/Poster.svelte
+msgid "Open"
+msgstr "Open"
+
+#: src/routes/(app)/taproom/Poster.svelte
+#: src/routes/(app)/taproom/UsualWeek.svelte
+msgid "Closed"
+msgstr "Closed"
+
+#. 0: date; 1: hours; 2: events
+#: src/routes/(app)/taproom/Poster.svelte
+msgid "Edit {0}, {1}, {2}"
+msgstr "Edit {0}, {1}, {2}"
+
+#. 0: date; 1: hours
+#: src/routes/(app)/taproom/Poster.svelte
+msgid "Edit {0}, {1}"
+msgstr "Edit {0}, {1}"
+
+#: src/routes/(app)/taproom/UsualWeek.svelte
+msgid "Usual week"
+msgstr "Usual week"
+
+#: src/routes/(app)/taproom/UsualWeek.svelte
+msgid "These hours fill every month. A change to one day stays as you set it."
+msgstr "These hours fill every month. A change to one day stays as you set it."
+
+#. 0: name
+#: src/routes/(app)/taproom/UsualWeek.svelte
+msgid "{0} opens"
+msgstr "{0} opens"
+
+#. 0: name
+#: src/routes/(app)/taproom/UsualWeek.svelte
+msgid "{0} closes"
+msgstr "{0} closes"
+
+#: src/routes/(app)/taproom/taproom.svelte.ts
+msgid "This browser cannot save your changes. Save the picture before you close the page."
+msgstr "This browser cannot save your changes. Save the picture before you close the page."
+
+#. 0: filename
+#: src/routes/(app)/taproom/taproom.svelte.ts
+msgid "Saved {0}"
+msgstr "Saved {0}"
+
+#: src/routes/(app)/taproom/taproom.svelte.ts
+msgid "The picture was not saved. Please try again."
+msgstr "The picture was not saved. Please try again."
+
+#: src/routes/(app)/taproom/Look.svelte
+msgid "Logo file"
+msgstr "Logo file"
+
+#: src/routes/(app)/taproom/Look.svelte
+msgid "Change logo"
+msgstr "Change logo"
+
+#: src/routes/(app)/taproom/Look.svelte
+msgid "Choose logo"
+msgstr "Choose logo"
+
+#: src/routes/(app)/taproom/Look.svelte
+msgid "<0/> Remove logo"
+msgstr "<0/> Remove logo"
+
+#: src/routes/(app)/taproom/Look.svelte
+msgid "Logo"
+msgstr "Logo"
+
+#: src/routes/(app)/taproom/Look.svelte
+msgid "SVG or PNG, 500 KB or less. It stays in this browser. A light logo is easiest to see."
+msgstr "SVG or PNG, 500 KB or less. It stays in this browser. A light logo is easiest to see."
+
+#: src/routes/(app)/taproom/taproom.svelte.ts
+msgid "This logo does not work. Pick an SVG or PNG file of 500 KB or less."
+msgstr "This logo does not work. Pick an SVG or PNG file of 500 KB or less."
+
+#: src/routes/(app)/taproom/Look.svelte
+msgid "Look"
+msgstr "Look"

@@ -30,13 +30,22 @@ src/routes/
 ├── +page.svelte                # Landing page
 └── (app)/
     ├── +layout.svelte          # App shell with AppHeader
-    └── csv-studio/
+    ├── csv-studio/
+    │   ├── +page.svelte
+    │   ├── csv-studio.svelte.ts  # All CSV Studio state (Svelte runes)
+    │   ├── CsvTable.svelte
+    │   ├── CsvToolbar.svelte
+    │   ├── CsvSidebar.svelte
+    │   └── SaveFilterButton/     # Preset save/load UI
+    ├── ship/                     # Ship It: Shopify orders → Japan Post CSV
+    └── taproom/                  # Taproom Calendar: hours and events → PNG
         ├── +page.svelte
-        ├── csv-studio.svelte.ts  # All CSV Studio state (Svelte runes)
-        ├── CsvTable.svelte
-        ├── CsvToolbar.svelte
-        ├── CsvSidebar.svelte
-        └── SaveFilterButton/     # Preset save/load UI
+        ├── taproom.svelte.ts     # All taproom state; logic and drawing are in src/lib/taproom/
+        ├── Poster.svelte         # Canvas with one button over each day
+        ├── DayEditor.svelte
+        ├── UsualWeek.svelte
+        ├── CloseDays.svelte
+        └── Look.svelte
 ```
 
 ### State management

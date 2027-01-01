@@ -11,7 +11,7 @@
 
 ## Overview
 
-A browser-based toolkit for CSV wrangling and Japan Post shipping. No server — all filtering, encoding, and export happen entirely in the browser, so your data never leaves your machine.
+A browser-based toolkit for CSV wrangling, Japan Post shipping, and a taproom calendar. No server — all filtering, encoding, drawing, and export happen entirely in the browser, so your data never leaves your machine.
 
 Built as a personal productivity project and a testbed for AI-driven development with [Claude Code](https://claude.ai/code).
 
@@ -45,6 +45,16 @@ A Shopify → Japan Post shipping label generator. Drop in a Shopify orders expo
 - **Address overrides** — correct individual recipient addresses before export
 - **Zipcode lookup** — auto-fill address fields from a Japanese postal code
 - **YuPack export** — Shift-JIS CSV in Japan Post's exact import format
+
+### Taproom Calendar
+
+A monthly calendar of taproom opening hours and events that saves as an Instagram picture.
+
+- **Usual week** — set the hours once, and they fill every month; closing after midnight works
+- **Day changes** — click a day to change its hours, close it, or add events
+- **Range closing** — close up to 92 days at once, including across months
+- **Look** — your logo (kept in this browser only), three color themes, 24-hour or 12-hour clock, week start on Monday or Sunday
+- **Export** — PNG as a post (1080 × 1350) or a story (1080 × 1920)
 
 ---
 
