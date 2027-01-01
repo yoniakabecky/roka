@@ -134,7 +134,7 @@
 				<Label for="event-{i}-info">Details</Label>
 				<Input id="event-{i}-info" maxlength={80} bind:value={event.info} />
 			</div>
-			<Button variant="ghost" size="sm" class="self-start" onclick={() => removeEvent(event)}>
+			<Button variant="destructive" size="sm" class="self-start" onclick={() => removeEvent(event)}>
 				<Trash2Icon />
 				Remove event
 			</Button>
