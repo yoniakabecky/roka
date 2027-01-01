@@ -108,10 +108,35 @@ const draw = (data: TaproomData, logo?: { naturalWidth: number; naturalHeight: n
 				.map((t) => [t.text === String(d) ? 'date' : t.text, t.color, Math.round(t.y - top)])
 		};
 	};
-	return { look, boxes, canvas: ctx.canvas, texts: texts.map((t) => t.text), rects, glass, images };
+	const colorOf = (text: string) => texts.find((t) => t.text === text)!.color;
+	return {
+		colorOf,
+		look,
+		boxes,
+		canvas: ctx.canvas,
+		texts: texts.map((t) => t.text),
+		rects,
+		glass,
+		images
+	};
 };
 
 const BEER = '#f5b932';
+const OTHER_BEER = '#e8833a';
+const BEERS = [BEER, OTHER_BEER];
+
+/** WCAG contrast of two '#rrggbb' colors, from 1 to 21. */
+const contrast = (a: string, b: string): number => {
+	const light = (hex: string) => {
+		const [r, g, blue] = [1, 3, 5].map((i) => {
+			const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+			return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+		});
+		return 0.2126 * r + 0.7152 * g + 0.0722 * blue;
+	};
+	const [low, high] = [light(a), light(b)].sort((x, y) => x - y);
+	return (high + 0.05) / (low + 0.05);
+};
 
 describe('bandLabel', () => {
 	it('uses the short name, or EVENT when there is none', () => {
@@ -196,11 +221,78 @@ describe('drawPoster', () => {
 				}
 			})
 		);
-		const beer = (d: number) => look(d).rects.find(([color]) => color === BEER);
+		const beer = (d: number) => look(d).rects.find(([color]) => BEERS.includes(String(color)))?.[1];
 		expect(beer(8)).toBeDefined();
 		expect(beer(9)).toEqual(beer(8));
 		expect(beer(10)).toEqual(beer(8));
 		expect(beer(11)).toBeUndefined();
+	});
+
+	it('gives the event band space above and below its text, less in a low glass', () => {
+		const EVENT_COLOR = '#a3d5f5';
+		const band = (data: TaproomData) => {
+			const { look, boxes } = draw(data);
+			const top = look(3).rects.find(([color]) => color === EVENT_COLOR)![1] as number;
+			const text = look(3).texts.find(([text]) => text === 'EVENT')![2] as number;
+			const height = boxes[2].h * 1350 - top;
+			// Capital letters are about 18 high at this font size.
+			return { above: text - 18 - top, below: top + height - text };
+		};
+		const roomy = band(poster({ days: { '2026-01-03': day({ events: [event()] }) } }));
+		expect(roomy.above).toBeGreaterThanOrEqual(10);
+		expect(Math.abs(roomy.above - roomy.below)).toBeLessThanOrEqual(1);
+
+		const days = Object.fromEntries(
+			Object.entries(daysWithEvents(8)).map(([k, v]) => [k.replace('-01-', '-08-'), v])
+		);
+		const low = band(poster({ month: 7, days }));
+		expect(low.above).toBeGreaterThanOrEqual(5);
+		expect(low.above).toBeLessThan(roomy.above);
+	});
+
+	it.each(['bottle', 'stout', 'sky', 'gold'] as const)(
+		'has text that is easy to read in %s',
+		(theme) => {
+			const days = {
+				'2026-01-02': day({ mode: 'custom', from: '01:00', to: '02:00', events: [event()] })
+			};
+			const { rects, colorOf, look } = draw(poster({ theme, days }));
+			const background = rects[0].color;
+			// Large text needs a contrast of 3.
+			for (const text of ['January', '2026', 'Mon', 'Live music night']) {
+				expect(contrast(colorOf(text), background), text).toBeGreaterThan(3);
+			}
+			const ink = colorOf('EVENT');
+			for (const [color] of look(2).rects.filter(([, y]) => Number(y) > 40)) {
+				expect(contrast(ink, String(color))).toBeGreaterThan(3);
+			}
+		}
+	);
+
+	it.each(['bottle', 'stout', 'sky', 'gold'] as const)(
+		'has an event color that is far from both beer colors in %s',
+		(theme) => {
+			const custom = day({ mode: 'custom', from: '01:00', to: '02:00', events: [event()] });
+			const { look } = draw(
+				poster({ theme, days: { '2026-01-02': custom, '2026-01-03': day({ events: [event()] }) } })
+			);
+			const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+			for (const d of [2, 3]) {
+				// Drawn in this order: beer, foam, event.
+				const [beer, , band] = look(d).rects.map(([color]) => rgb(String(color)));
+				expect(Math.hypot(...beer.map((c, i) => c - band[i]))).toBeGreaterThan(125);
+			}
+		}
+	);
+
+	it('uses another beer color on a day with different hours', () => {
+		const { look } = draw(
+			poster({ days: { '2026-01-08': day({ mode: 'custom', from: '12:00', to: '18:00' }) } })
+		);
+		const colors = (d: number) => look(d).rects.map(([color]) => color);
+		expect(colors(7)).toContain(BEER);
+		expect(colors(8)).toContain(OTHER_BEER);
+		expect(colors(8)).not.toContain(BEER);
 	});
 
 	it('keeps the hours on the same line, with or without an event', () => {
@@ -257,6 +349,28 @@ describe('logo', () => {
 		expect(x + w).toBeCloseTo(1080 - 56);
 		expect(x).toBeGreaterThan(1080 / 2);
 		expect(y + h).toBeLessThan(1350);
+	});
+
+	it('is next to a list of 4 events or fewer, so the glasses stay big', () => {
+		for (const count of [0, 4]) {
+			const data = poster({ days: daysWithEvents(count) });
+			const withLogo = draw(data, { naturalWidth: 50, naturalHeight: 50 });
+			expect(withLogo.boxes).toEqual(draw(data).boxes);
+			const lastGlass = Math.max(...withLogo.boxes.map((b) => b.y + b.h)) * 1350;
+			expect(withLogo.images[0].y).toBeGreaterThan(lastGlass);
+		}
+	});
+
+	it('shortens long event text so that it does not touch the logo', () => {
+		const title = 'W'.repeat(60);
+		const info = 'M'.repeat(70);
+		const data = poster({
+			days: { '2026-01-02': day({ events: [event({ title, info, time: '' })] }) }
+		});
+		expect(draw(data).texts).toEqual(expect.arrayContaining([title, info]));
+		const { texts } = draw(data, { naturalWidth: 1000, naturalHeight: 100 });
+		expect(texts.find((t) => t.startsWith('WW'))).toMatch(/^W+…$/);
+		expect(texts.find((t) => t.startsWith('MM'))).toMatch(/^M+…$/);
 	});
 
 	it('stays below the glasses and the full event list', () => {

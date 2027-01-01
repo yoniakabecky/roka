@@ -50,6 +50,7 @@ describe('getDayInfo', () => {
 		expect(getDayInfo(schedule(), 2026, JAN, 3)).toEqual({
 			key: '2026-01-03',
 			open: true,
+			differentHours: false,
 			from: '12:00',
 			to: '23:00',
 			events: []
@@ -69,6 +70,17 @@ describe('getDayInfo', () => {
 			from: '10:00',
 			to: '14:00'
 		});
+	});
+
+	it('knows when the hours are not the usual hours', () => {
+		const different = (d: number, entry: DayEntry) =>
+			getDayInfo(schedule({ [toDateKey(2026, JAN, d)]: entry }), 2026, JAN, d).differentHours;
+		// Saturday, usually 12:00 to 23:00
+		expect(different(3, day({ mode: 'custom', from: '12:00', to: '20:00' }))).toBe(true);
+		expect(different(3, day({ mode: 'custom', from: '12:00', to: '23:00' }))).toBe(false);
+		expect(different(3, day({ mode: 'closed' }))).toBe(false);
+		// Monday, usually closed but with the same stored times
+		expect(different(5, day({ mode: 'custom', from: '15:00', to: '22:00' }))).toBe(true);
 	});
 
 	it('follows the usual week, not the stored times, in usual mode', () => {

@@ -64,7 +64,8 @@
 			{/if}
 		</div>
 		<p class="text-xs text-muted-foreground">
-			SVG or PNG, 500 KB or less. It stays in this browser. A light logo is easiest to see.
+			SVG or PNG, 500 KB or less. It stays in this browser. Check that it is easy to see on your
+			colors.
 		</p>
 	</div>
 	<div class="grid grid-cols-2 gap-3">
@@ -74,6 +75,7 @@
 				<NativeSelectOption value="bottle">Bottle green</NativeSelectOption>
 				<NativeSelectOption value="stout">Stout brown</NativeSelectOption>
 				<NativeSelectOption value="sky">Beer garden blue</NativeSelectOption>
+				<NativeSelectOption value="gold">Ale gold</NativeSelectOption>
 			</NativeSelect>
 		</div>
 		<div class="flex flex-col gap-1">

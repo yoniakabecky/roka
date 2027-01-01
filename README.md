@@ -53,7 +53,7 @@ A monthly calendar of taproom opening hours and events that saves as an Instagra
 - **Usual week** — set the hours once, and they fill every month; closing after midnight works
 - **Day changes** — click a day to change its hours, close it, or add events
 - **Range closing** — close up to 92 days at once, including across months
-- **Look** — your logo (kept in this browser only), three color themes, 24-hour or 12-hour clock, week start on Monday or Sunday
+- **Look** — your logo (kept in this browser only), four color themes, 24-hour or 12-hour clock, week start on Monday or Sunday
 - **Export** — PNG as a post (1080 × 1350) or a story (1080 × 1920)
 
 ---
