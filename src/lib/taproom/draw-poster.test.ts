@@ -117,6 +117,7 @@ const draw = (data: TaproomData, logo?: { naturalWidth: number; naturalHeight: n
 		boxes,
 		canvas: ctx.canvas,
 		texts: texts.map((t) => t.text),
+		lines: texts,
 		rects,
 		glass,
 		images
@@ -213,28 +214,59 @@ describe('drawPoster', () => {
 		expect(weightOf('2026')).toBe(weightOf('16'));
 	});
 
-	describe('space around the hours in a month with six rows', () => {
-		/** The space between the foam, the hours and the event. The numbers are about 22 high. */
-		const space = (count: number, logo?: Parameters<typeof draw>[1]) => {
+	describe('space around the hours', () => {
+		/** The space between the foam, the hours and the event on day 6. Numbers are 22 high. */
+		const space = (month: number, count: number, logo?: Parameters<typeof draw>[1]) => {
+			const entry = { mode: 'custom', from: '12:00', to: '18:00' } as const;
 			const days = Object.fromEntries(
-				Object.entries(daysWithEvents(count)).map(([k, v]) => [k.replace('-01-', '-08-'), v])
+				Array.from({ length: count }, (_, i) => [
+					`2027-${String(month + 1).padStart(2, '0')}-${String(i + 6).padStart(2, '0')}`,
+					day({ ...entry, events: [event()] })
+				])
 			);
-			const { rects, texts } = draw(poster({ month: 7, days }), logo).look(1);
+			const { rects, texts } = draw(poster({ year: 2027, month, days }), logo).look(6);
 			const [beerTop, , bandTop] = rects.map(([, y]) => Number(y));
-			const base = Number(texts.find(([text]) => text === '12–23')![2]);
+			const base = Number(texts.find(([text]) => text === '12–18')![2]);
 			// The foam goes 9 below the top of the beer.
 			return { above: base - 22 - (beerTop + 9), below: bandTop - base };
 		};
 
-		it('is the same above and below', () => {
-			const { above, below } = space(4);
+		it.each([
+			['four', 1],
+			['five', 0],
+			['six', 4]
+		])('is the same above and below in a month with %s rows', (_, month) => {
+			const { above, below } = space(month, 4);
 			expect(above).toBeGreaterThanOrEqual(8);
 			expect(Math.abs(above - below)).toBeLessThanOrEqual(2);
 		});
 
 		it('has room for the low part of the "p" in "pm" in the lowest glass', () => {
-			expect(space(8, { naturalWidth: 50, naturalHeight: 50 }).below).toBeGreaterThanOrEqual(8);
+			const { below } = space(4, 8, { naturalWidth: 50, naturalHeight: 50 });
+			expect(below).toBeGreaterThanOrEqual(8);
 		});
+	});
+
+	it.each([
+		['five rows and 2 events', 0, 2],
+		['six rows and 4 events', 7, 4],
+		['six rows and 8 events', 7, 8]
+	])('keeps Japanese lines apart in the event list with %s', (_, month, count) => {
+		const days = Object.fromEntries(
+			Array.from({ length: count }, (_, i) => [
+				`2026-${String(month + 1).padStart(2, '0')}-${String(i + 1).padStart(2, '0')}`,
+				day({ events: [event({ title: `麦酒祭${i}`, info: `公園${i}`, time: '' })] })
+			])
+		);
+		const { lines } = draw(poster({ month, days }), { naturalWidth: 50, naturalHeight: 50 });
+		/** Japanese letters fill the full font size, and 12% of it is below the line. */
+		const box = (text: string) => {
+			const { y, font } = lines.find((t) => t.text === text)!;
+			const size = Number(/([\d.]+)px/.exec(font)![1]);
+			return { top: y - size * 0.88, bottom: y + size * 0.12 };
+		};
+		expect(box('公園0').top - box('麦酒祭0').bottom).toBeGreaterThanOrEqual(3);
+		expect(box('麦酒祭1').top - box('公園0').bottom).toBeGreaterThanOrEqual(8);
 	});
 
 	it('writes date, hours, then event in each glass', () => {
@@ -403,6 +435,30 @@ describe('logo', () => {
 			const lastGlass = Math.max(...withLogo.boxes.map((b) => b.y + b.h)) * 1350;
 			expect(withLogo.images[0].y).toBeGreaterThan(lastGlass);
 		}
+	});
+
+	it.each([
+		['four rows', 2027, 1, 'post', '2 Tue'],
+		['five rows', 2026, 0, 'post', '2 Fri'],
+		['six rows', 2026, 7, 'post', '2 Sun'],
+		['four rows in a story', 2027, 1, 'story', '2 Tue']
+	] as const)(
+		'has the event list right under the glasses with %s',
+		(_, year, month, format, label) => {
+			const key = `${year}-${String(month + 1).padStart(2, '0')}-02`;
+			const { lines, boxes, canvas } = draw(
+				poster({ year, month, format, days: { [key]: day({ events: [event()] }) } })
+			);
+			const lastGlass = Math.max(...boxes.map((b) => b.y + b.h)) * canvas.height;
+			// The text of a label is 35 below the top of the label.
+			expect(lines.find((t) => t.text === label)!.y - 35 - lastGlass).toBeCloseTo(34);
+		}
+	);
+
+	it('ends the event list at the bottom edge, so that no space is lost', () => {
+		const { lines } = draw(poster({ days: daysWithEvents(2) }));
+		// The text of a label is 15 above the bottom of the label.
+		expect(lines.find((t) => t.text === '2 Fri')!.y + 15).toBe(1350 - 50);
 	});
 
 	it('shortens long event text so that it does not touch the logo', () => {

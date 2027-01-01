@@ -108,10 +108,20 @@ const BAND_MAX_HEIGHT = 40;
 /** How far the foam goes above and below the top of the beer. */
 const FOAM_HEIGHT = 9;
 
+/** The event list gets lower rows when the glasses would be lower than this. */
+const ROOMY_GLASS_HEIGHT = 118;
+const LIST_ROW_MIN_HEIGHT = 60;
+const LIST_ROW_MAX_HEIGHT = 70;
+const LIST_LABEL_HEIGHT = 50;
+/** Space between the last row of glasses and the event list. */
+const LIST_GAP_ABOVE = 34;
+/** A higher glass looks too thin. A month with four rows then has space left at the bottom. */
+const GLASS_MAX_HEIGHT = 190;
+
 const LOGO_MAX_WIDTH = 300;
 const LOGO_MAX_HEIGHT = 100;
 /** How much the calendar and the list move up when the list needs the full width. */
-const LOGO_ROOM = 90;
+const LOGO_ROOM = 100;
 
 type TextOptions = {
 	font?: string;
@@ -214,6 +224,11 @@ const drawDay = (
 	const room = hoursTop - FOAM_HEIGHT - y;
 	const dateSize = Math.min(36, (room - 8) / 0.7);
 	const dateBase = y + Math.min(35, (room + dateSize * 0.7) / 2);
+	// Halfway between the date and the hours. All open days have the same height.
+	const beerTop = hoursTop - Math.max(0, hoursTop - dateBase - 16) / 2;
+	// The numbers are 22 high. This puts them in the middle between the foam and the event band.
+	// The "p" in "pm" goes below the line, so a low glass keeps at least 8 there.
+	const hoursBase = bandTop - Math.max(8, (bandTop - beerTop - FOAM_HEIGHT - 22) / 2);
 
 	ctx.save();
 	glassPath(ctx, x, y, w, h);
@@ -221,8 +236,6 @@ const drawDay = (
 	ctx.fill();
 	ctx.clip();
 	if (info.open) {
-		// Halfway between the date and the hours. All open days have the same height.
-		const beerTop = hoursTop - Math.max(0, hoursTop - dateBase - 16) / 2;
 		const beer = info.differentHours ? theme.otherBeer : theme.beer;
 		drawBeer(ctx, x, beerTop, w, h, beer, theme.foam);
 	}
@@ -253,9 +266,6 @@ const drawDay = (
 			max: w - 28
 		});
 	}
-	// The numbers are 22 high. This puts them in the middle between the foam and the event band.
-	// The "p" in "pm" goes below the line, so a low glass keeps at least 8 there.
-	const hoursBase = bandTop - Math.max(8, (hoursHeight - FOAM_HEIGHT - 22) / 2);
 	const hoursColor = info.open ? theme.ink : theme.dim;
 	drawText(ctx, hoursText(info, data.clock), center, hoursBase, info.open ? 31 : 27, hoursColor, {
 		weight: info.open ? 700 : 500,
@@ -322,14 +332,11 @@ export const drawPoster = (
 	const listed = allEvents(data).slice(0, MAX_LISTED_EVENTS);
 	const listCols = listed.length > 4 ? 2 : 1;
 	const listRows = Math.ceil(listed.length / listCols);
-	const listRowHeight = 60;
-	const listHeight = Math.max(MIN_LIST_ROWS, listRows) * listRowHeight + 20;
 	const listGap = 28;
 	const logoBox = logo ? logoSize(logo) : null;
 	// One column fits next to the logo. Two columns need the full width, so they go above it.
 	const logoBeside = logoBox !== null && listCols === 1;
 	const logoBelow = logoBox !== null && !logoBeside;
-	const listTop = bottom + 10 - (logoBelow ? LOGO_ROOM : 0) - listHeight;
 	const listRight = logoBeside ? right - logoBox.w - listGap : right;
 
 	const gap = 12;
@@ -337,7 +344,17 @@ export const drawPoster = (
 	const weekdayBase = top + 158;
 	const gridTop = weekdayBase + 18;
 	const { lead, days, rows } = monthGrid(data.year, data.month, data.weekStart);
-	const glassHeight = Math.min(190, (listTop - 14 - gridTop - gap * (rows - 1)) / rows);
+
+	// The list and the glasses share the space from `gridTop` to `listBottom`.
+	const listBottom = bottom - (logoBelow ? LOGO_ROOM : 0);
+	const steps = Math.max(MIN_LIST_ROWS, listRows) - 1;
+	const shared = listBottom - LIST_LABEL_HEIGHT - LIST_GAP_ABOVE - gridTop - gap * (rows - 1);
+	const listRowHeight = Math.min(
+		LIST_ROW_MAX_HEIGHT,
+		Math.max(LIST_ROW_MIN_HEIGHT, (shared - rows * ROOMY_GLASS_HEIGHT) / steps)
+	);
+	const glassHeight = Math.min(GLASS_MAX_HEIGHT, (shared - steps * listRowHeight) / rows);
+	const listTop = gridTop + rows * glassHeight + gap * (rows - 1) + LIST_GAP_ABOVE;
 
 	for (let col = 0; col < 7; col++) {
 		const center = left + col * (glassWidth + gap) + glassWidth / 2;
@@ -360,11 +377,11 @@ export const drawPoster = (
 	const listWidth = (listRight - left - (listCols - 1) * listGap) / listCols;
 	listed.forEach((event, i) => {
 		const x = left + Math.floor(i / listRows) * (listWidth + listGap);
-		const y = listTop + 20 + (i % listRows) * listRowHeight;
+		const y = listTop + (i % listRows) * listRowHeight;
 		const weekday = WEEKDAYS[new Date(data.year, data.month, event.day).getDay()];
 		ctx.fillStyle = theme.event;
 		ctx.beginPath();
-		ctx.roundRect(x, y, 104, 50, 8);
+		ctx.roundRect(x, y, 104, LIST_LABEL_HEIGHT, 8);
 		ctx.fill();
 		// The number comes first, as in Japanese dates: most readers are Japanese.
 		const label =
@@ -374,16 +391,20 @@ export const drawPoster = (
 			align: 'center',
 			max: 96
 		});
-		drawText(ctx, event.title, x + 122, y + (event.sub ? 21 : 35), 32, theme.text, {
+		// Japanese letters are as high as the font size, so the two lines need space between them.
+		const scale = listRowHeight / LIST_ROW_MAX_HEIGHT;
+		const middle = y + LIST_LABEL_HEIGHT / 2;
+		const titleBase = middle + (event.sub ? -3 * scale : 10);
+		drawText(ctx, event.title, x + 122, titleBase, Math.round(30 * scale), theme.text, {
 			weight: 700,
 			max: listWidth - 122,
-			min: 25
+			min: 24
 		});
 		if (event.sub) {
-			drawText(ctx, event.sub, x + 122, y + 48, 26, theme.dim, {
+			drawText(ctx, event.sub, x + 122, middle + 27 * scale, Math.round(24 * scale), theme.dim, {
 				weight: 500,
 				max: listWidth - 122,
-				min: 22
+				min: 20
 			});
 		}
 	});
