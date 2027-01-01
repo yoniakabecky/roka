@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { Checkbox } from '#lib/components/ui/checkbox/index.js';
-	import { Input } from '#lib/components/ui/input/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
 	import { weekdayText } from '#lib/taproom/date-text.js';
 	import { useTaproom } from './taproom.svelte';
+	import TimePicker from './TimePicker.svelte';
 
 	const { data } = useTaproom();
 
@@ -27,8 +27,8 @@
 				<Label for="week-{weekday}">{name}</Label>
 			</div>
 			{#if data.week[weekday].open}
-				<Input type="time" aria-label="{name} opens" bind:value={data.week[weekday].from} />
-				<Input type="time" aria-label="{name} closes" bind:value={data.week[weekday].to} />
+				<TimePicker label="{name} opens" bind:value={data.week[weekday].from} />
+				<TimePicker label="{name} closes" bind:value={data.week[weekday].to} />
 			{:else}
 				<span class="col-span-2 text-xs text-muted-foreground">Closed</span>
 			{/if}

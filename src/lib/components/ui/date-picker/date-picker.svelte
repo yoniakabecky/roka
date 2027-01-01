@@ -15,19 +15,26 @@
 		value = $bindable(''),
 		placeholder = 'Pick a date',
 		size = 'sm' as ButtonSize,
-		valueClass
+		valueClass,
+		id,
+		label,
+		locale = 'en-US'
 	}: {
 		value?: string;
 		placeholder?: string;
 		size?: ButtonSize;
 		valueClass?: string;
+		id?: string;
+		/** Name for screen readers. They read the picked date after it. */
+		label?: string;
+		locale?: string;
 	} = $props();
 
 	const isIconSize = $derived(
 		size === 'icon' || size === 'icon-xs' || size === 'icon-sm' || size === 'icon-lg'
 	);
 
-	const df = new DateFormatter('en-US', { dateStyle: 'medium' });
+	const df = $derived(new DateFormatter(locale, { dateStyle: 'medium' }));
 
 	let calendarValue = $state<DateValue | undefined>(undefined);
 
@@ -35,16 +42,21 @@
 		calendarValue = value ? parseDate(value) : undefined;
 	});
 
+	const shown = $derived(
+		calendarValue ? df.format(calendarValue.toDate(getLocalTimeZone())) : placeholder
+	);
+
 	const handleSelect = (v: DateValue | undefined) => {
 		value = v ? v.toString() : '';
 	};
 </script>
 
 <Popover>
-	<PopoverTrigger>
+	<PopoverTrigger {id}>
 		{#snippet child({ props })}
 			<Button
 				{...props}
+				aria-label={label && [label, shown].join(', ')}
 				variant="outline"
 				{size}
 				class={cn(
@@ -55,7 +67,7 @@
 			>
 				<CalendarIcon class={cn('shrink-0', !isIconSize && 'mr-1 size-3')} />
 				{#if !isIconSize}
-					{calendarValue ? df.format(calendarValue.toDate(getLocalTimeZone())) : placeholder}
+					{shown}
 				{/if}
 			</Button>
 		{/snippet}
@@ -64,6 +76,7 @@
 		<Calendar
 			type="single"
 			bind:value={calendarValue}
+			{locale}
 			captionLayout="dropdown"
 			onValueChange={handleSelect}
 		/>

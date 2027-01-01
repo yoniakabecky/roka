@@ -58,6 +58,15 @@ export const createUsualWeek = (): UsualDay[] => [
 	{ open: true, from: '12:00', to: '23:00' }
 ];
 
+/** Times for the time picker, one every 15 minutes, and the saved time when it is not one of them. */
+export const timeChoices = (current: string): string[] => {
+	const times = Array.from(
+		{ length: 96 },
+		(_, i) => `${pad(Math.floor(i / 4))}:${pad((i % 4) * 15)}`
+	);
+	return current && !times.includes(current) ? [...times, current].sort() : times;
+};
+
 /* Month math */
 
 export const daysInMonth = (year: number, month: number): number =>

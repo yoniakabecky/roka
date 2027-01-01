@@ -1,6 +1,7 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import { Input } from '#lib/components/ui/input/index.js';
+	import { DatePicker } from '#lib/components/ui/date-picker/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
 	import { MAX_CLOSE_DAYS, type CloseRangeResult } from '#lib/taproom/schedule.js';
 	import { useTaproom } from './taproom.svelte';
@@ -29,19 +30,29 @@
 		<div class="grid grid-cols-2 gap-3">
 			<div class="flex flex-col gap-1">
 				<Label for="close-from">First day</Label>
-				<Input
+				<DatePicker
 					id="close-from"
-					type="date"
-					required
-					bind:value={from}
-					onchange={() => {
-						if (to < from) to = from;
-					}}
+					label="First day"
+					size="default"
+					locale={page.data.locale}
+					bind:value={
+						() => from,
+						(v) => {
+							from = v;
+							if (to < from) to = from;
+						}
+					}
 				/>
 			</div>
 			<div class="flex flex-col gap-1">
 				<Label for="close-to">Last day</Label>
-				<Input id="close-to" type="date" required bind:value={to} />
+				<DatePicker
+					id="close-to"
+					label="Last day"
+					size="default"
+					locale={page.data.locale}
+					bind:value={to}
+				/>
 			</div>
 		</div>
 		<Button type="submit" variant="outline" class="self-start">Close these days</Button>
