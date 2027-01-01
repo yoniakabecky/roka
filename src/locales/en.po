@@ -921,3 +921,22 @@ msgstr "A day with different hours gets another beer color"
 #: src/routes/(app)/taproom/TimePicker.svelte
 msgid "No time"
 msgstr "No time"
+
+#. 0: event.title
+#: src/routes/(app)/taproom/DayEditor.svelte
+msgid "Edit “{0}”"
+msgstr "Edit “{0}”"
+
+#. 0: startText(event.start)
+#: src/routes/(app)/taproom/DayEditor.svelte
+msgid "This event started on {0}."
+msgstr "This event started on {0}."
+
+#: src/routes/(app)/taproom/DayEditor.svelte
+#: src/routes/(app)/taproom/DayEditor.svelte
+msgid "Last day (optional)"
+msgstr "Last day (optional)"
+
+#: src/routes/(app)/taproom/DayEditor.svelte
+msgid "Same day"
+msgstr "Same day"

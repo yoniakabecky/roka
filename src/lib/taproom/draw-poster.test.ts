@@ -200,6 +200,14 @@ describe('drawPoster', () => {
 		expect(texts).toContain('3 Sat');
 	});
 
+	it('writes an event of more than one day on one line, and in each glass', () => {
+		const festival = event({ title: 'Festival', lastDay: '2026-01-04' });
+		const { texts, glass } = draw(poster({ days: { '2026-01-03': day({ events: [festival] }) } }));
+		expect(texts).toContain('3–4');
+		expect(texts.filter((t) => t === 'Festival')).toHaveLength(1);
+		for (const d of [3, 4]) expect(glass(d)).toContain('EVENT');
+	});
+
 	it('writes the year as bold as the dates', () => {
 		const { weightOf } = draw(poster());
 		expect(weightOf('2026')).toBe(weightOf('16'));

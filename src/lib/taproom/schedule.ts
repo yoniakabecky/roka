@@ -14,6 +14,8 @@ export type TaproomEvent = {
 	time: string;
 	end: string;
 	info: string;
+	/** 'YYYY-MM-DD', for an event of more than one day. It is stored on its first day only. */
+	lastDay?: string;
 };
 
 /** Changes to one day. `from` and `to` count only when the mode is 'custom'. */
@@ -31,7 +33,8 @@ export type DayInfo = OpenHours & {
 	events: TaproomEvent[];
 };
 
-export type ListedEvent = { day: number; title: string; sub: string };
+/** `day` and `lastDay` are the days in the shown month. They are the same for one day. */
+export type ListedEvent = { day: number; lastDay: number; title: string; sub: string };
 
 export type CloseRangeResult =
 	| { ok: true; count: number; days: Schedule['days'] }
@@ -94,6 +97,27 @@ export const monthGrid = (
 
 /* Day lookup */
 
+/** Events with a name that are on at least one day from `from` to `to`, with their own days. */
+const eventsBetween = (days: Schedule['days'], from: string, to: string) =>
+	Object.entries(days).flatMap(([start, { events }]) =>
+		events
+			.map((event) => ({
+				event,
+				start,
+				last: event.lastDay && event.lastDay > start ? event.lastDay : start
+			}))
+			.filter(({ event, last }) => event.title.trim() && start <= to && last >= from)
+	);
+
+/** Events on this day that started on an earlier day. */
+export const earlierEvents = (
+	days: Schedule['days'],
+	key: string
+): { start: string; title: string }[] =>
+	eventsBetween(days, key, key)
+		.filter(({ start }) => start < key)
+		.map(({ start, event }) => ({ start, title: event.title }));
+
 export const getDayInfo = (
 	{ week, days }: Schedule,
 	year: number,
@@ -112,7 +136,7 @@ export const getDayInfo = (
 		differentHours: mode === 'custom' && !sameAsUsual,
 		from: hours.from,
 		to: hours.to,
-		events: (own?.events ?? []).filter((e) => e.title.trim())
+		events: eventsBetween(days, key, key).map(({ event }) => event)
 	};
 };
 
@@ -148,24 +172,32 @@ export const eventTimeText = (
 };
 
 export const listEvents = (
-	schedule: Schedule,
+	{ days }: Schedule,
 	year: number,
 	month: number,
 	clock: Clock
-): ListedEvent[] =>
-	Array.from({ length: daysInMonth(year, month) }, (_, i) => i + 1).flatMap((day) =>
-		getDayInfo(schedule, year, month, day)
-			.events.toSorted((a, b) => a.time.localeCompare(b.time))
-			.map((e) => ({
-				day,
-				title: e.title,
-				sub: [eventTimeText(e, clock), e.info.trim()].filter(Boolean).join(', ')
-			}))
-	);
+): ListedEvent[] => {
+	const first = toDateKey(year, month, 1);
+	const end = toDateKey(year, month, daysInMonth(year, month));
+	const dayOf = (key: string) => Number(key.slice(-2));
+	return eventsBetween(days, first, end)
+		.map(({ event, start, last }) => ({
+			event,
+			day: dayOf(start < first ? first : start),
+			lastDay: dayOf(last > end ? end : last)
+		}))
+		.sort((a, b) => a.day - b.day || a.event.time.localeCompare(b.event.time))
+		.map(({ event, day, lastDay }) => ({
+			day,
+			lastDay,
+			title: event.title,
+			sub: [eventTimeText(event, clock), event.info.trim()].filter(Boolean).join(', ')
+		}));
+};
 
 /* Changes to many days */
 
-const parseDateKey = (key: string): Date | null => {
+export const parseDateKey = (key: string): Date | null => {
 	const [year, month, day] = key.split('-').map(Number);
 	const date = new Date(year, month - 1, day);
 	// `Date` turns February 30 into March 2, so check that the date is still the same.

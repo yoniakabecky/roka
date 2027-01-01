@@ -4,6 +4,7 @@ import {
 	closeRange,
 	createUsualWeek,
 	daysInMonth,
+	earlierEvents,
 	eventTimeText,
 	getDayInfo,
 	hoursText,
@@ -170,6 +171,47 @@ describe('listEvents', () => {
 	it('leaves out events in other months', () => {
 		const days = { '2026-02-01': day({ events: [event()] }) };
 		expect(listEvents(schedule(days), 2026, JAN, '24')).toEqual([]);
+	});
+});
+
+describe('event of more than one day', () => {
+	const festival = event({ title: 'Festival', lastDay: '2026-02-02' });
+	const days = { '2026-01-30': day({ events: [festival] }) };
+	const titles = (month: number, d: number) =>
+		getDayInfo(schedule(days), 2026, month, d).events.map((e) => e.title);
+
+	it('is on each day from its first to its last day, also in the next month', () => {
+		expect(titles(JAN, 29)).toEqual([]);
+		for (const d of [30, 31]) expect(titles(JAN, d)).toEqual(['Festival']);
+		for (const d of [1, 2]) expect(titles(1, d)).toEqual(['Festival']);
+		expect(titles(1, 3)).toEqual([]);
+	});
+
+	it('does not change the hours of the other days', () => {
+		const closed = { '2026-01-30': day({ mode: 'closed', events: [festival] }) };
+		expect(getDayInfo(schedule(closed), 2026, JAN, 31).open).toBe(true);
+	});
+
+	it('is one line in the list of each month, with the days in that month', () => {
+		const list = (month: number) =>
+			listEvents(schedule(days), 2026, month, '24').map((e) => [e.day, e.lastDay, e.title]);
+		expect(list(JAN)).toEqual([[30, 31, 'Festival']]);
+		expect(list(1)).toEqual([[1, 2, 'Festival']]);
+		expect(list(2)).toEqual([]);
+	});
+
+	it('is an event of one day when the last day is before the first day', () => {
+		const wrong = { '2026-01-30': day({ events: [event({ lastDay: '2026-01-02' })] }) };
+		expect(listEvents(schedule(wrong), 2026, JAN, '24')).toMatchObject([{ day: 30, lastDay: 30 }]);
+		expect(getDayInfo(schedule(wrong), 2026, JAN, 30).events).toHaveLength(1);
+	});
+
+	it('tells which events of a day started before it', () => {
+		const withOwn = { ...days, '2026-01-31': day({ events: [event()] }) };
+		expect(earlierEvents(withOwn, '2026-01-31')).toEqual([
+			{ start: '2026-01-30', title: 'Festival' }
+		]);
+		expect(earlierEvents(withOwn, '2026-01-30')).toEqual([]);
 	});
 });
 

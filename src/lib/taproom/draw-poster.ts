@@ -367,7 +367,9 @@ export const drawPoster = (
 		ctx.roundRect(x, y, 104, 50, 8);
 		ctx.fill();
 		// The number comes first, as in Japanese dates: most readers are Japanese.
-		drawText(ctx, `${event.day} ${weekday}`, x + 52, y + 35, 31, theme.ink, {
+		const label =
+			event.lastDay > event.day ? `${event.day}–${event.lastDay}` : `${event.day} ${weekday}`;
+		drawText(ctx, label, x + 52, y + 35, 31, theme.ink, {
 			weight: 700,
 			align: 'center',
 			max: 96

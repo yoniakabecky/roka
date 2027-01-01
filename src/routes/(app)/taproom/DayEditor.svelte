@@ -4,6 +4,7 @@
 	import Trash2Icon from '@lucide/svelte/icons/trash-2';
 	import { page } from '$app/state';
 	import { Button } from '#lib/components/ui/button/index.js';
+	import { DatePicker } from '#lib/components/ui/date-picker/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
 	import { RadioGroup, RadioGroupItem } from '#lib/components/ui/radio-group/index.js';
@@ -20,6 +21,11 @@
 	const title = $derived(
 		dayText(page.data.locale, taproom.data.year, taproom.data.month, day, 'long')
 	);
+
+	const startText = (key: string) => {
+		const [year, month, date] = key.split('-').map(Number);
+		return dayText(page.data.locale, year, month - 1, date);
+	};
 
 	let addButton = $state<HTMLElement | null>(null);
 
@@ -72,6 +78,20 @@
 		</div>
 	{/if}
 
+	{#each taproom.earlierEvents as event (event)}
+		<div class="flex flex-col gap-1 rounded-lg border border-border p-3 text-xs">
+			<p class="text-muted-foreground">This event started on {startText(event.start)}.</p>
+			<Button
+				variant="outline"
+				size="sm"
+				class="max-w-full self-start"
+				onclick={() => taproom.selectDate(event.start)}
+			>
+				<span class="truncate">Edit “{event.title}”</span>
+			</Button>
+		</div>
+	{/each}
+
 	{#each entry?.events ?? [] as event, i (event)}
 		<fieldset class="flex flex-col gap-2 rounded-lg border border-border p-3">
 			<legend class="px-1 text-xs text-muted-foreground">Event {i + 1}</legend>
@@ -97,6 +117,18 @@
 					<Label for="event-{i}-end">Ends (optional)</Label>
 					<TimePicker id="event-{i}-end" label="Ends (optional)" optional bind:value={event.end} />
 				</div>
+			</div>
+			<div class="flex flex-col gap-1">
+				<Label for="event-{i}-last-day">Last day (optional)</Label>
+				<DatePicker
+					id="event-{i}-last-day"
+					label="Last day (optional)"
+					placeholder="Same day"
+					size="default"
+					locale={page.data.locale}
+					min={taproom.selectedKey ?? undefined}
+					bind:value={() => event.lastDay ?? '', (v) => (event.lastDay = v)}
+				/>
 			</div>
 			<div class="flex flex-col gap-1">
 				<Label for="event-{i}-info">Details</Label>
