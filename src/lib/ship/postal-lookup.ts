@@ -1,6 +1,5 @@
 export type PostalLookupResult =
-	| { ok: true; address: string }
-	| { ok: false; error: 'not_found' | 'network' };
+	{ ok: true; address: string } | { ok: false; error: 'not_found' | 'network' };
 
 export const lookupPostalCode = async (zip: string): Promise<PostalLookupResult> => {
 	try {
