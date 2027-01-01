@@ -11,9 +11,6 @@
 		},
 		ship: {
 			shadowClass: 'group-hover:shadow-secondary/50'
-		},
-		taproom: {
-			shadowClass: 'group-hover:shadow-chart-2/50'
 		}
 	} satisfies Record<NavLink['path'], { shadowClass: string }>;
 </script>
@@ -23,16 +20,13 @@
 	<meta name="description" content="Roka is filtration in Japanese." />
 </svelte:head>
 
-<div
-	data-phone-layout
-	class="flex min-h-screen flex-1 flex-col items-center justify-center gap-8 p-6"
->
+<div class="flex h-screen flex-1 flex-col items-center justify-center gap-8 p-6">
 	<div class="text-center">
 		<h1 class="text-2xl font-bold">Welcome to Roka 🎉</h1>
 		<span class="text-xs text-muted-foreground">v{version}</span>
 	</div>
 
-	<div class="flex flex-col gap-4 md:flex-row">
+	<div class="flex gap-4">
 		{#each navLinks as link (link.path)}
 			<a href={resolve(link.path)} class="group block w-56">
 				<Card.Root
@@ -49,8 +43,6 @@
 								Filter, sort, and export CSV files with ease.
 							{:else if link.path === 'ship'}
 								Generate shipping labels from CSV order data.
-							{:else if link.path === 'taproom'}
-								Make a picture of your taproom's hours and events.
 							{/if}
 						</Card.Description>
 					</Card.Header>
