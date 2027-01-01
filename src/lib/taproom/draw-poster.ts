@@ -100,11 +100,12 @@ const MONTHS = [
 	'December'
 ];
 
-const HOURS_HEIGHT = 42;
-/** The event band is lower in a low glass, so that the date still has room. */
+/** The hours and the event band are lower in a low glass, so that the date still has room. */
+const HOURS_MIN_HEIGHT = 42;
+const HOURS_MAX_HEIGHT = 50;
 const BAND_MIN_HEIGHT = 30;
 const BAND_MAX_HEIGHT = 40;
-/** How far the foam goes above the beer. */
+/** How far the foam goes above and below the top of the beer. */
 const FOAM_HEIGHT = 9;
 
 const LOGO_MAX_WIDTH = 300;
@@ -208,7 +209,8 @@ const drawDay = (
 	// event, so the hours are on the same line in all glasses.
 	const bandHeight = Math.min(BAND_MAX_HEIGHT, Math.max(BAND_MIN_HEIGHT, h * 0.27));
 	const bandTop = y + h - bandHeight;
-	const hoursTop = bandTop - HOURS_HEIGHT;
+	const hoursHeight = Math.min(HOURS_MAX_HEIGHT, Math.max(HOURS_MIN_HEIGHT, h * 0.4));
+	const hoursTop = bandTop - hoursHeight;
 	const room = hoursTop - FOAM_HEIGHT - y;
 	const dateSize = Math.min(36, (room - 8) / 0.7);
 	const dateBase = y + Math.min(35, (room + dateSize * 0.7) / 2);
@@ -251,21 +253,16 @@ const drawDay = (
 			max: w - 28
 		});
 	}
+	// The numbers are 22 high. This puts them in the middle between the foam and the event band.
+	// The "p" in "pm" goes below the line, so a low glass keeps at least 8 there.
+	const hoursBase = bandTop - Math.max(8, (hoursHeight - FOAM_HEIGHT - 22) / 2);
 	const hoursColor = info.open ? theme.ink : theme.dim;
-	drawText(
-		ctx,
-		hoursText(info, data.clock),
-		center,
-		bandTop - 10,
-		info.open ? 31 : 27,
-		hoursColor,
-		{
-			weight: info.open ? 700 : 500,
-			align: 'center',
-			max: w - 24,
-			min: 15
-		}
-	);
+	drawText(ctx, hoursText(info, data.clock), center, hoursBase, info.open ? 31 : 27, hoursColor, {
+		weight: info.open ? 700 : 500,
+		align: 'center',
+		max: w - 24,
+		min: 15
+	});
 };
 
 const allEvents = (data: TaproomData) => listEvents(data, data.year, data.month, data.clock);
@@ -317,7 +314,10 @@ export const drawPoster = (
 		max: inner - 150,
 		min: 60
 	});
-	drawText(ctx, String(data.year), right, top + 102, 54, theme.text, { align: 'right' });
+	drawText(ctx, String(data.year), right, top + 102, 54, theme.text, {
+		weight: 700,
+		align: 'right'
+	});
 
 	const listed = allEvents(data).slice(0, MAX_LISTED_EVENTS);
 	const listCols = listed.length > 4 ? 2 : 1;
@@ -366,7 +366,8 @@ export const drawPoster = (
 		ctx.beginPath();
 		ctx.roundRect(x, y, 104, 50, 8);
 		ctx.fill();
-		drawText(ctx, `${weekday} ${event.day}`, x + 52, y + 35, 31, theme.ink, {
+		// The number comes first, as in Japanese dates: most readers are Japanese.
+		drawText(ctx, `${event.day} ${weekday}`, x + 52, y + 35, 31, theme.ink, {
 			weight: 700,
 			align: 'center',
 			max: 96

@@ -45,7 +45,7 @@ const daysWithEvents = (count: number): TaproomData['days'] =>
 /** Records the text and the filled boxes. Letters are all half as wide as the font size. */
 const draw = (data: TaproomData, logo?: { naturalWidth: number; naturalHeight: number }) => {
 	const images: { x: number; y: number; w: number; h: number }[] = [];
-	const texts: { text: string; x: number; y: number; color: string }[] = [];
+	const texts: { text: string; x: number; y: number; color: string; font: string }[] = [];
 	const rects: { x: number; y: number; w: number; h: number; color: string }[] = [];
 	const noop = () => {};
 	const ctx = {
@@ -57,7 +57,7 @@ const draw = (data: TaproomData, logo?: { naturalWidth: number; naturalHeight: n
 			width: ([...s].length * Number(/(\d+(?:\.\d+)?)px/.exec(ctx.font)?.[1])) / 2
 		}),
 		fillText: (text: string, x: number, y: number) =>
-			void texts.push({ text, x, y, color: ctx.fillStyle }),
+			void texts.push({ text, x, y, color: ctx.fillStyle, font: ctx.font }),
 		fillRect: (x: number, y: number, w: number, h: number) =>
 			void rects.push({ x, y, w, h, color: ctx.fillStyle }),
 		...Object.fromEntries(
@@ -109,8 +109,10 @@ const draw = (data: TaproomData, logo?: { naturalWidth: number; naturalHeight: n
 		};
 	};
 	const colorOf = (text: string) => texts.find((t) => t.text === text)!.color;
+	const weightOf = (text: string) => texts.find((t) => t.text === text)!.font.split(' ')[0];
 	return {
 		colorOf,
+		weightOf,
 		look,
 		boxes,
 		canvas: ctx.canvas,
@@ -191,6 +193,40 @@ describe('drawPoster', () => {
 	it('writes the month and the year', () => {
 		const { texts } = draw(poster());
 		expect(texts).toEqual(expect.arrayContaining(['January', '2026']));
+	});
+
+	it('writes the date before the weekday in the event list, as in Japan', () => {
+		const { texts } = draw(poster({ days: { '2026-01-03': day({ events: [event()] }) } }));
+		expect(texts).toContain('3 Sat');
+	});
+
+	it('writes the year as bold as the dates', () => {
+		const { weightOf } = draw(poster());
+		expect(weightOf('2026')).toBe(weightOf('16'));
+	});
+
+	describe('space around the hours in a month with six rows', () => {
+		/** The space between the foam, the hours and the event. The numbers are about 22 high. */
+		const space = (count: number, logo?: Parameters<typeof draw>[1]) => {
+			const days = Object.fromEntries(
+				Object.entries(daysWithEvents(count)).map(([k, v]) => [k.replace('-01-', '-08-'), v])
+			);
+			const { rects, texts } = draw(poster({ month: 7, days }), logo).look(1);
+			const [beerTop, , bandTop] = rects.map(([, y]) => Number(y));
+			const base = Number(texts.find(([text]) => text === '12–23')![2]);
+			// The foam goes 9 below the top of the beer.
+			return { above: base - 22 - (beerTop + 9), below: bandTop - base };
+		};
+
+		it('is the same above and below', () => {
+			const { above, below } = space(4);
+			expect(above).toBeGreaterThanOrEqual(8);
+			expect(Math.abs(above - below)).toBeLessThanOrEqual(2);
+		});
+
+		it('has room for the low part of the "p" in "pm" in the lowest glass', () => {
+			expect(space(8, { naturalWidth: 50, naturalHeight: 50 }).below).toBeGreaterThanOrEqual(8);
+		});
 	});
 
 	it('writes date, hours, then event in each glass', () => {
@@ -328,7 +364,7 @@ describe('drawPoster', () => {
 		);
 		expect(texts).toContain('Event 8');
 		expect(texts).not.toContain('Event 9');
-		expect(texts).not.toContain('Tue 20');
+		expect(texts).not.toContain('20 Tue');
 	});
 });
 
