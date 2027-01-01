@@ -596,7 +596,6 @@ msgid "Filter {0}"
 msgstr "Filter {0}"
 
 #: src/routes/(app)/taproom/+page.svelte
-#: src/routes/+page.svelte
 msgid "Make a picture of your taproom's hours and events."
 msgstr "Make a picture of your taproom's hours and events."
 

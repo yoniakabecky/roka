@@ -38,7 +38,7 @@ src/routes/
     │   ├── CsvSidebar.svelte
     │   └── SaveFilterButton/     # Preset save/load UI
     ├── ship/                     # Ship It: Shopify orders → Japan Post CSV
-    └── taproom/                  # Taproom Calendar: hours and events → PNG
+    └── taproom/                  # Taproom Calendar: hours and events → PNG (unlisted: no nav link on purpose)
         ├── +page.svelte
         ├── taproom.svelte.ts     # All taproom state; logic and drawing are in src/lib/taproom/
         ├── Poster.svelte         # Canvas with one button over each day

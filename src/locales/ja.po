@@ -596,7 +596,6 @@ msgid "Filter {0}"
 msgstr "{0}を絞り込む"
 
 #: src/routes/(app)/taproom/+page.svelte
-#: src/routes/+page.svelte
 msgid "Make a picture of your taproom's hours and events."
 msgstr "タップルームの営業時間とイベントの画像を作成します。"
 

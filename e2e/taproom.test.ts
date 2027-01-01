@@ -5,6 +5,14 @@ test.beforeEach(async ({ page }) => {
 	await page.goto('/taproom');
 });
 
+test('has no link to the page, only people with the URL find it', async ({ page }) => {
+	for (const path of ['/taproom', '/']) {
+		await page.goto(path);
+		await expect(page.getByRole('link', { name: 'Ship It' })).toBeVisible();
+		await expect(page.getByRole('link', { name: /taproom/i })).toHaveCount(0);
+	}
+});
+
 test('changes the hours of one day and keeps them after a reload', async ({ page }) => {
 	await expect(page.getByText('Click a day to change its hours')).toBeVisible();
 	await page.getByRole('button', { name: 'Edit January 16, 15–23' }).click();
@@ -109,20 +117,15 @@ for (const { format, height } of [
 test.describe('on a phone', () => {
 	test.use({ viewport: { width: 375, height: 667 } });
 
-	for (const path of ['/taproom', '/']) {
-		test(`${path} has no sideways scroll`, async ({ page }) => {
-			await page.goto(path);
-			await expect(page.getByRole('link', { name: 'Taproom Calendar' })).toBeInViewport({
-				ratio: 1
-			});
-			const sideways = await page.evaluate(() =>
-				[document.documentElement, ...document.querySelectorAll('[data-phone-layout]')].map(
-					(el) => el.scrollWidth - el.clientWidth
-				)
-			);
-			expect(Math.max(...sideways)).toBe(0);
-		});
-	}
+	test('has no sideways scroll', async ({ page }) => {
+		await expect(page.getByRole('link', { name: 'Ship It' })).toBeInViewport({ ratio: 1 });
+		const sideways = await page.evaluate(() =>
+			[document.documentElement, ...document.querySelectorAll('[data-phone-layout]')].map(
+				(el) => el.scrollWidth - el.clientWidth
+			)
+		);
+		expect(Math.max(...sideways)).toBe(0);
+	});
 
 	test('has the picture above the editor', async ({ page }) => {
 		const picture = await page.locator('canvas').boundingBox();
