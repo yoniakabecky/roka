@@ -864,10 +864,6 @@ msgstr "<0/> Remove logo"
 msgid "Logo"
 msgstr "Logo"
 
-#: src/routes/(app)/taproom/Look.svelte
-msgid "SVG or PNG, 500 KB or less. It stays in this browser. A light logo is easiest to see."
-msgstr "SVG or PNG, 500 KB or less. It stays in this browser. A light logo is easiest to see."
-
 #: src/routes/(app)/taproom/taproom.svelte.ts
 msgid "This logo does not work. Pick an SVG or PNG file of 500 KB or less."
 msgstr "This logo does not work. Pick an SVG or PNG file of 500 KB or less."
@@ -875,3 +871,11 @@ msgstr "This logo does not work. Pick an SVG or PNG file of 500 KB or less."
 #: src/routes/(app)/taproom/Look.svelte
 msgid "Look"
 msgstr "Look"
+
+#: src/routes/(app)/taproom/Look.svelte
+msgid "Ale gold"
+msgstr "Ale gold"
+
+#: src/routes/(app)/taproom/Look.svelte
+msgid "SVG or PNG, 500 KB or less. It stays in this browser. Check that it is easy to see on your colors."
+msgstr "SVG or PNG, 500 KB or less. It stays in this browser. Check that it is easy to see on your colors."

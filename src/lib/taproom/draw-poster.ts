@@ -7,8 +7,13 @@ export type DayBox = { day: number; x: number; y: number; w: number; h: number }
 type Theme = {
 	bg: string;
 	glass: string;
+	/** The name of the month */
+	title: string;
+	text: string;
 	foam: string;
 	beer: string;
+	/** Beer on days with different hours */
+	otherBeer: string;
 	event: string;
 	ink: string;
 	dim: string;
@@ -31,17 +36,23 @@ const THEMES: Record<ThemeName, Theme> = {
 	bottle: {
 		bg: '#0f4a3c',
 		glass: '#1d6151',
+		title: '#f5b932',
+		text: '#fff8e2',
 		foam: '#fff8e2',
 		beer: '#f5b932',
-		event: '#f58fa3',
+		otherBeer: '#e8833a',
+		event: '#a3d5f5',
 		ink: '#12261f',
 		dim: '#b5d3c8'
 	},
 	stout: {
 		bg: '#3a1d1a',
 		glass: '#54302b',
+		title: '#e39a3b',
+		text: '#fff3dd',
 		foam: '#fff3dd',
 		beer: '#e39a3b',
+		otherBeer: '#f7d774',
 		event: '#8ed0c0',
 		ink: '#24100e',
 		dim: '#dfbfb4'
@@ -49,11 +60,27 @@ const THEMES: Record<ThemeName, Theme> = {
 	sky: {
 		bg: '#1d4f91',
 		glass: '#3266a9',
+		title: '#ffd04a',
+		text: '#ffffff',
 		foam: '#ffffff',
 		beer: '#ffd04a',
-		event: '#ff9d8a',
+		otherBeer: '#f2962e',
+		event: '#8fe3c0',
 		ink: '#0c2447',
 		dim: '#c8dcf6'
+	},
+	// The only bright background, so its text is dark.
+	gold: {
+		bg: '#fda63a',
+		glass: '#e58e20',
+		title: '#4a1f00',
+		text: '#2b1604',
+		foam: '#fffaf0',
+		beer: '#ffe169',
+		otherBeer: '#dd6a30',
+		event: '#9fd8e8',
+		ink: '#2b1604',
+		dim: '#5c3305'
 	}
 };
 
@@ -74,13 +101,15 @@ const MONTHS = [
 ];
 
 const HOURS_HEIGHT = 42;
-const BAND_HEIGHT = 30;
+/** The event band is lower in a low glass, so that the date still has room. */
+const BAND_MIN_HEIGHT = 30;
+const BAND_MAX_HEIGHT = 40;
 /** How far the foam goes above the beer. */
 const FOAM_HEIGHT = 9;
 
 const LOGO_MAX_WIDTH = 300;
 const LOGO_MAX_HEIGHT = 100;
-/** How much the calendar and the list move up to make room for a logo. */
+/** How much the calendar and the list move up when the list needs the full width. */
 const LOGO_ROOM = 90;
 
 type TextOptions = {
@@ -141,11 +170,12 @@ const drawBeer = (
 	top: number,
 	w: number,
 	h: number,
-	theme: Theme
+	beer: string,
+	foam: string
 ): void => {
-	ctx.fillStyle = theme.beer;
+	ctx.fillStyle = beer;
 	ctx.fillRect(x, top, w, h);
-	ctx.fillStyle = theme.foam;
+	ctx.fillStyle = foam;
 	ctx.fillRect(x, top - 3, w, 7);
 	ctx.beginPath();
 	for (let i = 0; i < 8; i++) {
@@ -176,7 +206,8 @@ const drawDay = (
 
 	// Three layers from top to bottom: date, hours, event. The event layer stays empty without an
 	// event, so the hours are on the same line in all glasses.
-	const bandTop = y + h - BAND_HEIGHT;
+	const bandHeight = Math.min(BAND_MAX_HEIGHT, Math.max(BAND_MIN_HEIGHT, h * 0.27));
+	const bandTop = y + h - bandHeight;
 	const hoursTop = bandTop - HOURS_HEIGHT;
 	const room = hoursTop - FOAM_HEIGHT - y;
 	const dateSize = Math.min(36, (room - 8) / 0.7);
@@ -190,11 +221,12 @@ const drawDay = (
 	if (info.open) {
 		// Halfway between the date and the hours. All open days have the same height.
 		const beerTop = hoursTop - Math.max(0, hoursTop - dateBase - 16) / 2;
-		drawBeer(ctx, x, beerTop, w, h, theme);
+		const beer = info.differentHours ? theme.otherBeer : theme.beer;
+		drawBeer(ctx, x, beerTop, w, h, beer, theme.foam);
 	}
 	if (hasEvent) {
 		ctx.fillStyle = theme.event;
-		ctx.fillRect(x, bandTop, w, BAND_HEIGHT);
+		ctx.fillRect(x, bandTop, w, bandHeight);
 	}
 	ctx.restore();
 
@@ -204,14 +236,16 @@ const drawDay = (
 		center,
 		dateBase,
 		dateSize,
-		info.open || hasEvent ? theme.foam : theme.dim,
+		info.open || hasEvent ? theme.text : theme.dim,
 		{
 			weight: 700,
 			align: 'center'
 		}
 	);
 	if (hasEvent) {
-		drawText(ctx, bandLabel(info.events), center, bandTop + 24, 26, theme.ink, {
+		// Capital letters are 18 high at this size. This puts them in the middle of the band.
+		const base = bandTop + (bandHeight + 18) / 2;
+		drawText(ctx, bandLabel(info.events), center, base, 26, theme.ink, {
 			weight: 700,
 			align: 'center',
 			max: w - 28
@@ -250,18 +284,10 @@ export const posterText = (data: TaproomData): string => {
 	return events.flatMap((e) => [e.title, e.short, e.info]).join('');
 };
 
-/** Draws the logo in the bottom right corner. */
-const drawLogo = (
-	ctx: CanvasRenderingContext2D,
-	logo: HTMLImageElement,
-	right: number,
-	bottom: number
-): void => {
-	const { naturalWidth, naturalHeight } = logo;
+/** The size of the logo in the picture, in its own shape. */
+const logoSize = ({ naturalWidth, naturalHeight }: HTMLImageElement): { w: number; h: number } => {
 	const scale = Math.min(LOGO_MAX_WIDTH / naturalWidth, LOGO_MAX_HEIGHT / naturalHeight);
-	const w = naturalWidth * scale;
-	const h = naturalHeight * scale;
-	ctx.drawImage(logo, right - w, bottom - h, w, h);
+	return { w: naturalWidth * scale, h: naturalHeight * scale };
 };
 
 /** Sets the canvas size, draws the picture, and returns the place of each day for clicks. */
@@ -285,20 +311,26 @@ export const drawPoster = (
 	const bottom = height - (story ? 300 : 50);
 	const inner = right - left;
 
-	drawText(ctx, MONTHS[data.month], left - 4, top + 102, 136, theme.beer, {
+	drawText(ctx, MONTHS[data.month], left - 4, top + 102, 136, theme.title, {
 		font: TITLE_FONT,
 		weight: 400,
 		max: inner - 150,
 		min: 60
 	});
-	drawText(ctx, String(data.year), right, top + 102, 54, theme.foam, { align: 'right' });
+	drawText(ctx, String(data.year), right, top + 102, 54, theme.text, { align: 'right' });
 
 	const listed = allEvents(data).slice(0, MAX_LISTED_EVENTS);
 	const listCols = listed.length > 4 ? 2 : 1;
 	const listRows = Math.ceil(listed.length / listCols);
 	const listRowHeight = 60;
 	const listHeight = Math.max(MIN_LIST_ROWS, listRows) * listRowHeight + 20;
-	const listTop = bottom + 10 - (logo ? LOGO_ROOM : 0) - listHeight;
+	const listGap = 28;
+	const logoBox = logo ? logoSize(logo) : null;
+	// One column fits next to the logo. Two columns need the full width, so they go above it.
+	const logoBeside = logoBox !== null && listCols === 1;
+	const logoBelow = logoBox !== null && !logoBeside;
+	const listTop = bottom + 10 - (logoBelow ? LOGO_ROOM : 0) - listHeight;
+	const listRight = logoBeside ? right - logoBox.w - listGap : right;
 
 	const gap = 12;
 	const glassWidth = (inner - gap * 6) / 7;
@@ -325,8 +357,7 @@ export const drawPoster = (
 	});
 	for (const box of boxes) drawDay(ctx, data, box, theme);
 
-	const listGap = 28;
-	const listWidth = (inner - (listCols - 1) * listGap) / listCols;
+	const listWidth = (listRight - left - (listCols - 1) * listGap) / listCols;
 	listed.forEach((event, i) => {
 		const x = left + Math.floor(i / listRows) * (listWidth + listGap);
 		const y = listTop + 20 + (i % listRows) * listRowHeight;
@@ -340,7 +371,7 @@ export const drawPoster = (
 			align: 'center',
 			max: 96
 		});
-		drawText(ctx, event.title, x + 122, y + (event.sub ? 21 : 35), 32, theme.foam, {
+		drawText(ctx, event.title, x + 122, y + (event.sub ? 21 : 35), 32, theme.text, {
 			weight: 700,
 			max: listWidth - 122,
 			min: 25
@@ -353,7 +384,10 @@ export const drawPoster = (
 			});
 		}
 	});
-	if (logo) drawLogo(ctx, logo, right, bottom + 14);
+	if (logo && logoBox) {
+		const { w, h } = logoBox;
+		ctx.drawImage(logo, right - w, bottom + 14 - h, w, h);
+	}
 
 	return boxes.map(({ day, x, y, w, h }) => ({
 		day,

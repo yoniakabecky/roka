@@ -66,6 +66,11 @@ describe('loadTaproom', () => {
 		expect(loadTaproom()).toEqual(SAVED);
 	});
 
+	it.each(['bottle', 'stout', 'sky', 'gold'])('keeps the %s colors', (theme) => {
+		store({ ...SAVED, theme });
+		expect(loadTaproom().theme).toBe(theme);
+	});
+
 	it('fills missing fields', () => {
 		store({ theme: 'sky' });
 		expect(loadTaproom()).toEqual({ ...DEFAULTS, theme: 'sky' });

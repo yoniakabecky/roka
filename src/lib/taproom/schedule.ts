@@ -26,6 +26,8 @@ export type OpenHours = { open: boolean; from: string; to: string };
 
 export type DayInfo = OpenHours & {
 	key: string;
+	/** Open at other times than this weekday has in the usual week. */
+	differentHours: boolean;
 	events: TaproomEvent[];
 };
 
@@ -94,9 +96,11 @@ export const getDayInfo = (
 	const usual = week[new Date(year, month, day).getDay()];
 	const mode = own?.mode ?? 'usual';
 	const hours = mode === 'custom' ? own : usual;
+	const sameAsUsual = usual.open && hours.from === usual.from && hours.to === usual.to;
 	return {
 		key,
 		open: mode === 'custom' || (mode === 'usual' && usual.open),
+		differentHours: mode === 'custom' && !sameAsUsual,
 		from: hours.from,
 		to: hours.to,
 		events: (own?.events ?? []).filter((e) => e.title.trim())
