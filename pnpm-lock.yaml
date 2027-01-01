@@ -20,9 +20,15 @@ importers:
       '@fontsource-variable/oxanium':
         specifier: ^5.3.1
         version: 5.3.1
+      '@fontsource/barlow-semi-condensed':
+        specifier: ^6.0.2
+        version: 6.0.3
       '@fontsource/noto-sans-jp':
         specifier: ^5.3.2
         version: 5.3.2
+      '@fontsource/shrikhand':
+        specifier: ^6.0.0
+        version: 6.0.0
       '@internationalized/date':
         specifier: ^3.12.4
         version: 3.12.4
@@ -470,8 +476,14 @@ packages:
   '@fontsource-variable/oxanium@5.3.1':
     resolution: {integrity: sha512-SyJ4EXDtrR7OMATBOm+mge+P7LfMsm5+99b7kL3KITOmtBtUUJ9x3ResUoDnpdHcvjSdsTPvIYRPzTuF5zMKsQ==}
 
+  '@fontsource/barlow-semi-condensed@6.0.3':
+    resolution: {integrity: sha512-mlNl38xel66Xo/3C3JCyLK/9UUwFLPzcwwThO5tmQrGr036CFRMY3BUFpsS3oSnzYb5I9u8pEBFB3+UIqw6C2A==}
+
   '@fontsource/noto-sans-jp@5.3.2':
     resolution: {integrity: sha512-u0L7ctzYPVNcNXSgnclPMaf/VTTmT5bE4FucRZFpQKnezCx9Q2HNFBgMGy6U6FfYkxdymu5WWstp3dxicyRsnA==}
+
+  '@fontsource/shrikhand@6.0.0':
+    resolution: {integrity: sha512-5BuFjwi33hZCh9kJxGJ+22IWsdvIy8iRJf5Cs1Sjqm6+yeHvY47foFUqPD/M2UIGWk/tQ0/z+hOE6Nmkxdq/nA==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -2454,7 +2466,11 @@ snapshots:
 
   '@fontsource-variable/oxanium@5.3.1': {}
 
+  '@fontsource/barlow-semi-condensed@6.0.3': {}
+
   '@fontsource/noto-sans-jp@5.3.2': {}
+
+  '@fontsource/shrikhand@6.0.0': {}
 
   '@humanfs/core@0.19.2':
     dependencies:
