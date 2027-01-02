@@ -133,6 +133,33 @@ test('does not lose an event that was added in another tab', async ({ page, cont
 	).toBeVisible();
 });
 
+test('has no day buttons of the old month while the new picture loads', async ({ page }) => {
+	await page.getByRole('button', { name: 'Next month' }).click();
+	await page.getByRole('button', { name: 'Edit February 3' }).click();
+	await page.getByRole('button', { name: 'Add event' }).click();
+	await page.getByLabel('Event name').fill('Beer');
+	await page.getByRole('button', { name: 'Previous month' }).click();
+	await expect(page.getByRole('button', { name: /^Edit January/ })).toHaveCount(31);
+	await page.evaluate(() => {
+		const saved = JSON.parse(localStorage.getItem('roka_taproom')!);
+		saved.days['2026-02-03'].events[0].title = '麦酒祭';
+		localStorage.setItem('roka_taproom', JSON.stringify(saved));
+	});
+
+	let sendFonts = () => {};
+	const waiting = new Promise<void>((resolve) => (sendFonts = resolve));
+	await page.route(/noto-sans-jp/, async (route) => {
+		await waiting;
+		await route.continue();
+	});
+	await page.reload();
+	await expect(page.getByRole('button', { name: /^Edit / })).toHaveCount(31);
+	await page.getByRole('button', { name: 'Next month' }).click();
+	await expect(page.getByRole('button', { name: /^Edit / })).toHaveCount(0);
+	sendFonts();
+	await expect(page.getByRole('button', { name: /^Edit February/ })).toHaveCount(28);
+});
+
 test('clears the month only after a confirmation', async ({ page }) => {
 	await page.getByRole('button', { name: 'Edit January 16' }).click();
 	await page.getByRole('radio', { name: 'Taproom closed' }).click();

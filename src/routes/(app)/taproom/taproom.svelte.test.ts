@@ -98,6 +98,37 @@ describe('another tab', () => {
 		saveInOtherTab('roka_taproom_logo', 'data:image/png;base64,AAAA');
 		expect(taproom.data.logo).toBe('data:image/png;base64,AAAA');
 	});
+
+	it.each([
+		['logo', 'logo'],
+		['data', 'theme']
+	] as const)('keeps its own %s when it could not save it', async (part, field) => {
+		const taproom = await freshTaproom();
+		const value = { logo: 'data:image/png;base64,BBBB', theme: 'sky' } as const;
+		const other = JSON.stringify({ ...stored(), theme: 'gold' });
+		const full = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+			throw new Error('full');
+		});
+		if (part === 'logo') taproom.data.logo = value.logo;
+		else taproom.data.theme = value.theme;
+		flushSync();
+		full.mockRestore();
+		saveInOtherTab(KEY, other);
+		expect(taproom.data[field]).toBe(value[field]);
+	});
+
+	it('takes the events of the other tab when only the logo was not saved', async () => {
+		const taproom = await freshTaproom();
+		const setItem = Storage.prototype.setItem;
+		vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, key, value) {
+			if (key === 'roka_taproom_logo') throw new Error('full');
+			setItem.call(this, key, value);
+		});
+		taproom.data.logo = 'data:image/png;base64,BBBB';
+		const other = JSON.stringify({ ...stored(), theme: 'gold' });
+		saveInOtherTab(KEY, other);
+		expect(taproom.data).toMatchObject({ theme: 'gold', logo: 'data:image/png;base64,BBBB' });
+	});
 });
 
 describe('month', () => {
@@ -179,6 +210,13 @@ describe('picked day', () => {
 		}
 		taproom.removeEvent(taproom.entry!.events[1]);
 		expect(stored().days['2026-01-03'].events.map((e) => e.title)).toEqual(['A', 'C']);
+	});
+
+	it('does not pick a day that the month does not have', async () => {
+		const taproom = await freshTaproom();
+		taproom.moveMonth(1); // February
+		taproom.selectDay(31);
+		expect(taproom.selectedDay).toBeNull();
 	});
 
 	it('does not store a day that the user only looks at', async () => {

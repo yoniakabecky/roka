@@ -136,10 +136,14 @@ export const saveLogo = (logo: string): void => {
 	localStorage.setItem(LOGO_KEY, logo);
 };
 
-/** Calls `onSave` when the page saves in another tab of this browser. */
-export const onOtherTabSave = (onSave: () => void): void => {
+/** The logo and all the other data are saved apart from each other. */
+export type SavedPart = 'logo' | 'data';
+
+/** Calls `onSave` when the page saves a part in another tab of this browser. */
+export const onOtherTabSave = (onSave: (part: SavedPart) => void): void => {
 	window.addEventListener('storage', ({ key }) => {
 		// The key is null when the other tab clears everything.
-		if (key === null || key === STORAGE_KEY || key === LOGO_KEY) onSave();
+		if (key === null || key === STORAGE_KEY) onSave('data');
+		if (key === null || key === LOGO_KEY) onSave('logo');
 	});
 };

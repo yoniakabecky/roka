@@ -8,6 +8,7 @@ import {
 	clearMonth as clearMonthDays,
 	closeRange,
 	createDayEntry,
+	daysInMonth,
 	earlierEvents,
 	parseDateKey,
 	shiftMonth,
@@ -23,6 +24,7 @@ import {
 	onOtherTabSave,
 	saveLogo,
 	saveTaproom,
+	type SavedPart,
 	type TaproomData
 } from '#lib/taproom/storage.js';
 
@@ -41,10 +43,15 @@ const createTaproom = () => {
 	const earlier = $derived(selectedKey ? earlierEvents(data.days, selectedKey) : []);
 	const mode = $derived<DayMode>(entry?.mode ?? 'usual');
 
-	const trySave = (save: () => void) => {
+	/** What is only in this tab, because the browser could not save it. */
+	const unsaved: Record<SavedPart, boolean> = { logo: false, data: false };
+
+	const trySave = (part: SavedPart, save: () => void) => {
 		try {
 			save();
+			unsaved[part] = false;
 		} catch {
+			unsaved[part] = true;
 			toast.error(
 				'This browser cannot save your changes. Save the picture before you close the page.',
 				{ id: 'taproom-storage' }
@@ -59,19 +66,23 @@ const createTaproom = () => {
 	$effect.root(() => {
 		$effect(() => {
 			const current = $state.snapshot(data);
-			if (!receiving) trySave(() => saveTaproom(current));
+			if (!receiving) trySave('data', () => saveTaproom(current));
 		});
 		$effect(() => {
 			const { logo } = data;
-			if (!receiving) trySave(() => saveLogo(logo));
+			if (!receiving) trySave('logo', () => saveLogo(logo));
 		});
 	});
 
 	// Without this, the next change in this tab would write old data over the work of the other tab.
-	onOtherTabSave(() => {
+	onOtherTabSave((part) => {
+		if (unsaved[part]) return;
+		const saved = loadTaproom();
+		const { logo, year, month } = data;
 		receiving = true;
+		if (part === 'logo') data.logo = saved.logo;
 		// Each tab stays on its own month.
-		Object.assign(data, loadTaproom(), { year: data.year, month: data.month });
+		else Object.assign(data, saved, { logo, year, month });
 		flushSync();
 		receiving = false;
 	});
@@ -88,7 +99,8 @@ const createTaproom = () => {
 	};
 
 	const selectDay = (day: number) => {
-		selectedDay = day;
+		// The picture can still show the month before.
+		if (day <= daysInMonth(data.year, data.month)) selectedDay = day;
 	};
 
 	/** Shows the month of this day ('YYYY-MM-DD') and picks the day. */
