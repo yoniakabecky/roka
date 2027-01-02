@@ -2,10 +2,9 @@
 	import type { Attachment } from 'svelte/attachments';
 	import { page } from '$app/state';
 	import { dayText } from '#lib/taproom/date-text.js';
-	import { drawPoster, POSTER_SIZE, posterText, type DayBox } from '#lib/taproom/draw-poster.js';
-	import { loadLogo } from '#lib/taproom/logo.js';
-	import { loadPosterFonts } from '#lib/taproom/poster-fonts.js';
-	import { getDayInfo, hoursText } from '#lib/taproom/schedule.js';
+	import { drawPoster, POSTER_SIZE, type DayBox } from '#lib/taproom/draw-poster.js';
+	import { loadPosterAssets } from '#lib/taproom/poster-assets.js';
+	import { getDayInfo, hoursSpan } from '#lib/taproom/schedule.js';
 	import type { TaproomData } from '#lib/taproom/storage.js';
 
 	let {
@@ -26,7 +25,7 @@
 	const draw: Attachment<HTMLCanvasElement> = (canvas) => {
 		const poster = $state.snapshot(data);
 		let stale = false;
-		Promise.all([loadLogo(poster.logo), loadPosterFonts(posterText(poster))]).then(([logo]) => {
+		loadPosterAssets(poster).then((logo) => {
 			if (!stale) boxes = drawPoster(canvas.getContext('2d')!, poster, logo);
 		});
 		return () => {
@@ -37,8 +36,7 @@
 	const dayLabel = (day: number): string => {
 		const info = getDayInfo(data, data.year, data.month, day);
 		const date = dayText(page.data.locale, data.year, data.month, day);
-		const openHours = info.from && info.to ? hoursText(info, data.clock) : 'Open';
-		const hours = info.open ? openHours : 'Closed';
+		const hours = info.open ? hoursSpan(info, data.clock) || 'Open' : 'Closed';
 		const events = info.events.map((e) => e.title).join(', ');
 		return events ? `Edit ${date}, ${hours}, ${events}` : `Edit ${date}, ${hours}`;
 	};

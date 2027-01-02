@@ -1,4 +1,11 @@
-import { getDayInfo, hoursText, listEvents, monthGrid, type TaproomEvent } from './schedule';
+import {
+	getDayInfo,
+	hoursText,
+	listEvents,
+	monthEvents,
+	monthGrid,
+	type TaproomEvent
+} from './schedule';
 import type { PosterFormat, TaproomData, ThemeName } from './storage';
 
 /** Where a glass is in the picture, as parts of the width and height (0 to 1). */
@@ -28,7 +35,9 @@ export const POSTER_SIZE: Record<PosterFormat, { width: number; height: number }
 	story: { width: 1080, height: 1920 }
 };
 
-export const POSTER_FONT = '"Barlow Semi Condensed", "Noto Sans JP", sans-serif';
+export const LATIN_FONT = '"Barlow Semi Condensed"';
+export const JAPANESE_FONT = '"Noto Sans JP"';
+const POSTER_FONT = `${LATIN_FONT}, ${JAPANESE_FONT}, sans-serif`;
 export const TITLE_FONT = 'Shrikhand, "Barlow Semi Condensed", sans-serif';
 
 // The picture has its own colors and English words. They do not follow the app's mode or language.
@@ -105,14 +114,19 @@ const HOURS_MIN_HEIGHT = 42;
 const HOURS_MAX_HEIGHT = 50;
 const BAND_MIN_HEIGHT = 30;
 const BAND_MAX_HEIGHT = 40;
+/** The sizes of the foam bubbles. */
+const FOAM_BUBBLES = [7, 9, 6, 8];
 /** How far the foam goes above and below the top of the beer. */
-const FOAM_HEIGHT = 9;
+const FOAM_HEIGHT = Math.max(...FOAM_BUBBLES);
 
 /** The event list gets lower rows when the glasses would be lower than this. */
 const ROOMY_GLASS_HEIGHT = 118;
 const LIST_ROW_MIN_HEIGHT = 60;
 const LIST_ROW_MAX_HEIGHT = 70;
+const LIST_LABEL_WIDTH = 104;
 const LIST_LABEL_HEIGHT = 50;
+/** Where the text of an event starts, from the left of its label. */
+const LIST_TEXT_LEFT = LIST_LABEL_WIDTH + 18;
 /** Space between the last row of glasses and the event list. */
 const LIST_GAP_ABOVE = 34;
 /** A higher glass looks too thin. A month with four rows then has space left at the bottom. */
@@ -120,8 +134,10 @@ const GLASS_MAX_HEIGHT = 190;
 
 const LOGO_MAX_WIDTH = 300;
 const LOGO_MAX_HEIGHT = 100;
+/** How far the logo goes below the bottom of the list. */
+const LOGO_DROP = 14;
 /** How much the calendar and the list move up when the list needs the full width. */
-const LOGO_ROOM = 100;
+const LOGO_ROOM = LOGO_MAX_HEIGHT - LOGO_DROP + 14;
 
 type TextOptions = {
 	font?: string;
@@ -190,7 +206,7 @@ const drawBeer = (
 	ctx.fillRect(x, top - 3, w, 7);
 	ctx.beginPath();
 	for (let i = 0; i < 8; i++) {
-		const r = [7, 9, 6, 8][i % 4];
+		const r = FOAM_BUBBLES[i % FOAM_BUBBLES.length];
 		const cx = x + 6 + (i * (w - 12)) / 7;
 		ctx.moveTo(cx + r, top);
 		ctx.arc(cx, top, r, 0, Math.PI * 2);
@@ -282,14 +298,10 @@ export const hiddenEventCount = (data: TaproomData): number =>
 	Math.max(0, allEvents(data).length - MAX_LISTED_EVENTS);
 
 /** All typed text in the picture. The browser needs it to load the right Japanese font files. */
-export const posterText = (data: TaproomData): string => {
-	const { days } = monthGrid(data.year, data.month, data.weekStart);
-	const events = Array.from(
-		{ length: days },
-		(_, i) => getDayInfo(data, data.year, data.month, i + 1).events
-	).flat();
-	return events.flatMap((e) => [e.title, e.short, e.info]).join('');
-};
+export const posterText = (data: TaproomData): string =>
+	monthEvents(data, data.year, data.month)
+		.flatMap((e) => [e.title, e.short, e.info])
+		.join('');
 
 /** The size of the logo in the picture, in its own shape. */
 const logoSize = ({ naturalWidth, naturalHeight }: HTMLImageElement): { w: number; h: number } => {
@@ -330,7 +342,7 @@ export const drawPoster = (
 	});
 
 	const listed = allEvents(data).slice(0, MAX_LISTED_EVENTS);
-	const listCols = listed.length > 4 ? 2 : 1;
+	const listCols = listed.length > MAX_LISTED_EVENTS / 2 ? 2 : 1;
 	const listRows = Math.ceil(listed.length / listCols);
 	const listGap = 28;
 	const logoBox = logo ? logoSize(logo) : null;
@@ -381,36 +393,44 @@ export const drawPoster = (
 		const weekday = WEEKDAYS[new Date(data.year, data.month, event.day).getDay()];
 		ctx.fillStyle = theme.event;
 		ctx.beginPath();
-		ctx.roundRect(x, y, 104, LIST_LABEL_HEIGHT, 8);
+		ctx.roundRect(x, y, LIST_LABEL_WIDTH, LIST_LABEL_HEIGHT, 8);
 		ctx.fill();
 		// The number comes first, as in Japanese dates: most readers are Japanese.
 		const label =
 			event.lastDay > event.day ? `${event.day}–${event.lastDay}` : `${event.day} ${weekday}`;
-		drawText(ctx, label, x + 52, y + 35, 31, theme.ink, {
+		drawText(ctx, label, x + LIST_LABEL_WIDTH / 2, y + 35, 31, theme.ink, {
 			weight: 700,
 			align: 'center',
-			max: 96
+			max: LIST_LABEL_WIDTH - 8
 		});
 		// Japanese letters are as high as the font size, so the two lines need space between them.
 		const scale = listRowHeight / LIST_ROW_MAX_HEIGHT;
 		const middle = y + LIST_LABEL_HEIGHT / 2;
 		const titleBase = middle + (event.sub ? -3 * scale : 10);
-		drawText(ctx, event.title, x + 122, titleBase, Math.round(30 * scale), theme.text, {
+		drawText(ctx, event.title, x + LIST_TEXT_LEFT, titleBase, Math.round(30 * scale), theme.text, {
 			weight: 700,
-			max: listWidth - 122,
+			max: listWidth - LIST_TEXT_LEFT,
 			min: 24
 		});
 		if (event.sub) {
-			drawText(ctx, event.sub, x + 122, middle + 27 * scale, Math.round(24 * scale), theme.dim, {
-				weight: 500,
-				max: listWidth - 122,
-				min: 20
-			});
+			drawText(
+				ctx,
+				event.sub,
+				x + LIST_TEXT_LEFT,
+				middle + 27 * scale,
+				Math.round(24 * scale),
+				theme.dim,
+				{
+					weight: 500,
+					max: listWidth - LIST_TEXT_LEFT,
+					min: 20
+				}
+			);
 		}
 	});
 	if (logo && logoBox) {
 		const { w, h } = logoBox;
-		ctx.drawImage(logo, right - w, bottom + 14 - h, w, h);
+		ctx.drawImage(logo, right - w, bottom + LOGO_DROP - h, w, h);
 	}
 
 	return boxes.map(({ day, x, y, w, h }) => ({

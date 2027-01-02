@@ -24,10 +24,7 @@ export type DayEntry = { mode: DayMode; from: string; to: string; events: Taproo
 /** `week` has seven days and starts on Sunday. `days` uses 'YYYY-MM-DD' keys. */
 export type Schedule = { week: UsualDay[]; days: Record<string, DayEntry> };
 
-export type OpenHours = { open: boolean; from: string; to: string };
-
-export type DayInfo = OpenHours & {
-	key: string;
+export type DayInfo = UsualDay & {
 	/** Open at other times than this weekday has in the usual week. */
 	differentHours: boolean;
 	events: TaproomEvent[];
@@ -70,6 +67,12 @@ export const timeChoices = (current: string): string[] => {
 	return current && !times.includes(current) ? [...times, current].sort() : times;
 };
 
+/** The entry of a day that has no changes yet. It has the usual hours of its weekday. */
+export const createDayEntry = (week: UsualDay[], date: Date): DayEntry => {
+	const { from, to } = week[date.getDay()];
+	return { mode: 'usual', from, to, events: [] };
+};
+
 /* Month math */
 
 export const daysInMonth = (year: number, month: number): number =>
@@ -109,6 +112,14 @@ const eventsBetween = (days: Schedule['days'], from: string, to: string) =>
 			.filter(({ event, last }) => event.title.trim() && start <= to && last >= from)
 	);
 
+/** Events with a name that are on at least one day of the month. */
+export const monthEvents = ({ days }: Schedule, year: number, month: number) =>
+	eventsBetween(
+		days,
+		toDateKey(year, month, 1),
+		toDateKey(year, month, daysInMonth(year, month))
+	).map(({ event }) => event);
+
 /** Events on this day that started on an earlier day. */
 export const earlierEvents = (
 	days: Schedule['days'],
@@ -131,7 +142,6 @@ export const getDayInfo = (
 	const hours = mode === 'custom' ? own : usual;
 	const sameAsUsual = usual.open && hours.from === usual.from && hours.to === usual.to;
 	return {
-		key,
 		open: mode === 'custom' || (mode === 'usual' && usual.open),
 		differentHours: mode === 'custom' && !sameAsUsual,
 		from: hours.from,
@@ -154,13 +164,16 @@ const spanText = (from: string, to: string, clock: Clock): string => {
 	return `${clockText(from, clock, !sameHalf)}–${clockText(to, clock)}`;
 };
 
-export const hoursText = ({ open, from, to }: OpenHours, clock: Clock): string => {
-	if (!open) return 'Closed';
-	if (!from || !to) return 'Open';
+/** The hours in numbers, or '' when a time is not set. */
+export const hoursSpan = ({ from, to }: UsualDay, clock: Clock): string => {
+	if (!from || !to) return '';
 	// Closing at midnight reads as 18–24, because 18–0 looks like a mistake.
 	if (clock === '24' && to === '00:00') return `${clockText(from, clock)}–24`;
 	return spanText(from, to, clock);
 };
+
+export const hoursText = (hours: UsualDay, clock: Clock): string =>
+	hours.open ? hoursSpan(hours, clock) || 'Open' : 'Closed';
 
 export const eventTimeText = (
 	{ time, end }: Pick<TaproomEvent, 'time' | 'end'>,
@@ -223,9 +236,7 @@ export const closeRange = (
 	for (let i = 0; i < count; i++) {
 		const date = new Date(first.getFullYear(), first.getMonth(), first.getDate() + i);
 		const key = toDateKey(date.getFullYear(), date.getMonth(), date.getDate());
-		const usual = week[date.getDay()];
-		const entry = days[key] ?? { from: usual.from, to: usual.to, events: [] };
-		next[key] = { ...entry, mode: 'closed' };
+		next[key] = { ...(days[key] ?? createDayEntry(week, date)), mode: 'closed' };
 	}
 	return { ok: true, count, days: next };
 };
