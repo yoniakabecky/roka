@@ -174,11 +174,9 @@ test('clears the month only after a confirmation', async ({ page }) => {
 	await expect(page.getByRole('button', { name: 'Edit January 16, 15–23' })).toBeVisible();
 });
 
-test('keeps the clock and the week start after a reload', async ({ page }) => {
-	await pick(page, 'Clock', '12-hour (3–10pm)');
+test('keeps the week start after a reload', async ({ page }) => {
 	await pick(page, 'Week starts on', 'Sunday');
 	await page.reload();
-	await expect(page.getByRole('button', { name: 'Edit January 16, 3–11pm' })).toBeVisible();
 	await expect(picker(page, 'Week starts on')).toHaveText('Sunday');
 });
 

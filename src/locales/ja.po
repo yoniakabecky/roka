@@ -770,19 +770,6 @@ msgid "Colors"
 msgstr "配色"
 
 #: src/routes/(app)/taproom/Look.svelte
-msgid "24-hour (15–22)"
-msgstr "24時間（15–22）"
-
-#: src/routes/(app)/taproom/Look.svelte
-msgid "12-hour (3–10pm)"
-msgstr "12時間（3–10pm）"
-
-#: src/routes/(app)/taproom/Look.svelte
-#: src/routes/(app)/taproom/Look.svelte
-msgid "Clock"
-msgstr "時刻の表示"
-
-#: src/routes/(app)/taproom/Look.svelte
 #: src/routes/(app)/taproom/Look.svelte
 msgid "Week starts on"
 msgstr "週の始まり"

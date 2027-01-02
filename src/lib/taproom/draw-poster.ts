@@ -243,7 +243,7 @@ const drawDay = (
 	// Halfway between the date and the hours. All open days have the same height.
 	const beerTop = hoursTop - Math.max(0, hoursTop - dateBase - 16) / 2;
 	// The numbers are 22 high. This puts them in the middle between the foam and the event band.
-	// The "p" in "pm" goes below the line, so a low glass keeps at least 8 there.
+	// The "p" in "Open" goes below the line, so a low glass keeps at least 8 there.
 	const hoursBase = bandTop - Math.max(8, (bandTop - beerTop - FOAM_HEIGHT - 22) / 2);
 
 	ctx.save();
@@ -283,7 +283,7 @@ const drawDay = (
 		});
 	}
 	const hoursColor = info.open ? theme.ink : theme.dim;
-	drawText(ctx, hoursText(info, data.clock), center, hoursBase, info.open ? 31 : 27, hoursColor, {
+	drawText(ctx, hoursText(info), center, hoursBase, info.open ? 31 : 27, hoursColor, {
 		weight: info.open ? 700 : 500,
 		align: 'center',
 		max: w - 24,
@@ -291,7 +291,7 @@ const drawDay = (
 	});
 };
 
-const allEvents = (data: TaproomData) => listEvents(data, data.year, data.month, data.clock);
+const allEvents = (data: TaproomData) => listEvents(data, data.year, data.month);
 
 /** How many events of the shown month have no room in the list under the calendar. */
 export const hiddenEventCount = (data: TaproomData): number =>

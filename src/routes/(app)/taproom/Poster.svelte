@@ -43,7 +43,7 @@
 	const dayLabel = (day: number): string => {
 		const info = getDayInfo(data, data.year, data.month, day);
 		const date = dayText(page.data.locale, data.year, data.month, day);
-		const hours = info.open ? hoursSpan(info, data.clock) || 'Open' : 'Closed';
+		const hours = info.open ? hoursSpan(info) || 'Open' : 'Closed';
 		const events = info.events.map((e) => e.title).join(', ');
 		return events ? `Edit ${date}, ${hours}, ${events}` : `Edit ${date}, ${hours}`;
 	};

@@ -10,7 +10,6 @@ const poster = (title: string, logo = ''): TaproomData => ({
 	format: 'post',
 	logo,
 	theme: 'bottle',
-	clock: '24',
 	weekStart: 1,
 	week: createUsualWeek(),
 	days: { '2026-01-03': day({ events: [event({ title })] }) }

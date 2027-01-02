@@ -90,35 +90,33 @@ describe('hoursText', () => {
 	const open = (from: string, to: string) => ({ open: true, from, to });
 
 	it.each([
-		['15:00', '22:00', '15–22', '3–10pm'],
-		['11:30', '22:00', '11:30–22', '11:30am–10pm'],
-		['12:00', '23:00', '12–23', '12–11pm'],
-		['18:00', '02:00', '18–2', '6pm–2am'],
-		['18:00', '00:00', '18–24', '6pm–12am'],
-		['00:00', '06:00', '0–6', '12–6am']
-	])('writes %s to %s as %s and %s', (from, to, text24, text12) => {
-		expect(hoursText(open(from, to), '24')).toBe(text24);
-		expect(hoursText(open(from, to), '12')).toBe(text12);
+		['15:00', '22:00', '15–22'],
+		['11:30', '22:00', '11:30–22'],
+		['12:00', '23:00', '12–23'],
+		['18:00', '02:00', '18–2'],
+		['18:00', '00:00', '18–24'],
+		['00:00', '06:00', '0–6']
+	])('writes %s to %s as %s', (from, to, text) => {
+		expect(hoursText(open(from, to))).toBe(text);
 	});
 
 	it('says Closed when the day is not open', () => {
-		expect(hoursText({ open: false, from: '15:00', to: '22:00' }, '24')).toBe('Closed');
+		expect(hoursText({ open: false, from: '15:00', to: '22:00' })).toBe('Closed');
 	});
 
 	it('says Open when a time is missing', () => {
-		expect(hoursText(open('15:00', ''), '24')).toBe('Open');
+		expect(hoursText(open('15:00', ''))).toBe('Open');
 	});
 });
 
 describe('eventTimeText', () => {
 	it.each([
-		['19:00', '21:00', '19:00–21:00', '7–9pm'],
-		['11:00', '13:30', '11:00–13:30', '11am–1:30pm'],
-		['19:00', '', '19:00', '7pm'],
-		['', '', '', '']
-	])('writes start "%s" and end "%s"', (time, end, text24, text12) => {
-		expect(eventTimeText({ time, end }, '24')).toBe(text24);
-		expect(eventTimeText({ time, end }, '12')).toBe(text12);
+		['19:00', '21:00', '19:00–21:00'],
+		['11:00', '13:30', '11:00–13:30'],
+		['19:00', '', '19:00'],
+		['', '', '']
+	])('writes start "%s" and end "%s"', (time, end, text) => {
+		expect(eventTimeText({ time, end })).toBe(text);
 	});
 });
 
@@ -130,7 +128,7 @@ describe('listEvents', () => {
 			}),
 			'2026-01-02': day({ events: [event({ title: 'First' })] })
 		};
-		expect(listEvents(schedule(days), 2026, JAN, '24').map((e) => [e.day, e.title])).toEqual([
+		expect(listEvents(schedule(days), 2026, JAN).map((e) => [e.day, e.title])).toEqual([
 			[2, 'First'],
 			[20, 'Early'],
 			[20, 'Late']
@@ -139,7 +137,7 @@ describe('listEvents', () => {
 
 	it('joins the time and the details', () => {
 		const days = { '2026-01-02': day({ events: [event({ end: '21:00', info: ' Free entry ' })] }) };
-		expect(listEvents(schedule(days), 2026, JAN, '12')[0].sub).toBe('7–9pm, Free entry');
+		expect(listEvents(schedule(days), 2026, JAN)[0].sub).toBe('19:00–21:00, Free entry');
 	});
 
 	it('has an event on a closed day, and no closed days without events', () => {
@@ -147,12 +145,12 @@ describe('listEvents', () => {
 			'2026-01-02': day({ mode: 'closed' }),
 			'2026-01-03': day({ mode: 'closed', events: [event()] })
 		};
-		expect(listEvents(schedule(days), 2026, JAN, '24').map((e) => e.day)).toEqual([3]);
+		expect(listEvents(schedule(days), 2026, JAN).map((e) => e.day)).toEqual([3]);
 	});
 
 	it('leaves out events in other months', () => {
 		const days = { '2026-02-01': day({ events: [event()] }) };
-		expect(listEvents(schedule(days), 2026, JAN, '24')).toEqual([]);
+		expect(listEvents(schedule(days), 2026, JAN)).toEqual([]);
 	});
 });
 
@@ -176,7 +174,7 @@ describe('event of more than one day', () => {
 
 	it('is one line in the list of each month, with the days in that month', () => {
 		const list = (month: number) =>
-			listEvents(schedule(days), 2026, month, '24').map((e) => [e.day, e.lastDay, e.title]);
+			listEvents(schedule(days), 2026, month).map((e) => [e.day, e.lastDay, e.title]);
 		expect(list(JAN)).toEqual([[30, 31, 'Festival']]);
 		expect(list(1)).toEqual([[1, 2, 'Festival']]);
 		expect(list(2)).toEqual([]);
@@ -184,7 +182,7 @@ describe('event of more than one day', () => {
 
 	it('is an event of one day when the last day is before the first day', () => {
 		const wrong = { '2026-01-30': day({ events: [event({ lastDay: '2026-01-02' })] }) };
-		expect(listEvents(schedule(wrong), 2026, JAN, '24')).toMatchObject([{ day: 30, lastDay: 30 }]);
+		expect(listEvents(schedule(wrong), 2026, JAN)).toMatchObject([{ day: 30, lastDay: 30 }]);
 		expect(getDayInfo(schedule(wrong), 2026, JAN, 30).events).toHaveLength(1);
 	});
 
@@ -269,7 +267,7 @@ describe('clearMonth', () => {
 		const days = { '2026-01-30': day({ events: [long] }) };
 		const shownIn = (left: Schedule['days']) =>
 			[0, 1, 2].map((month) =>
-				listEvents(schedule(left), 2026, month, '24').map((e) => [e.day, e.lastDay])
+				listEvents(schedule(left), 2026, month).map((e) => [e.day, e.lastDay])
 			);
 
 		it('keeps the part after the month', () => {

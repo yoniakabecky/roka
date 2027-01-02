@@ -1,7 +1,6 @@
 import {
 	createUsualWeek,
 	parseDateKey,
-	type Clock,
 	type DayEntry,
 	type Schedule,
 	type TaproomEvent,
@@ -27,7 +26,6 @@ export type TaproomData = Schedule & {
 	/** Picture as a data URL, or '' for no logo. It stays in this browser. */
 	logo: string;
 	theme: ThemeName;
-	clock: Clock;
 	weekStart: WeekStart;
 };
 
@@ -39,7 +37,6 @@ const createDefaults = (): TaproomData => {
 		format: 'post',
 		logo: '',
 		theme: 'bottle',
-		clock: '24',
 		weekStart: 1,
 		week: createUsualWeek(),
 		days: {}
@@ -117,7 +114,6 @@ export const loadTaproom = (): TaproomData => {
 			format: pick(stored.format, isOneOf(...FORMATS), defaults.format),
 			logo: defaults.logo,
 			theme: pick(stored.theme, isOneOf(...THEME_NAMES), defaults.theme),
-			clock: pick(stored.clock, isOneOf<Clock>('24', '12'), defaults.clock),
 			weekStart: pick(stored.weekStart, isOneOf<WeekStart>(0, 1), defaults.weekStart),
 			week: pick(stored.week, isWeek, defaults.week),
 			days: readDays(stored.days)
