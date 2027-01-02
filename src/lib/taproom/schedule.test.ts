@@ -204,7 +204,7 @@ describe('closeRange', () => {
 			.sort();
 
 	it('closes a range across two months', () => {
-		const result = closeRange(schedule(), '2026-01-30', '2026-02-02');
+		const result = closeRange({}, '2026-01-30', '2026-02-02');
 		if (!result.ok) throw new Error(result.reason);
 		expect(result.count).toBe(4);
 		expect(closedKeys(result.days)).toEqual([
@@ -217,44 +217,44 @@ describe('closeRange', () => {
 
 	it('keeps the events and the different hours on the closed days', () => {
 		const before = day({ mode: 'custom', from: '10:00', to: '14:00', events: [event()] });
-		const result = closeRange(schedule({ '2026-01-03': before }), '2026-01-03', '2026-01-03');
+		const result = closeRange({ '2026-01-03': before }, '2026-01-03', '2026-01-03');
 		if (!result.ok) throw new Error(result.reason);
 		expect(result.days['2026-01-03']).toEqual({ ...before, mode: 'closed' });
 	});
 
 	it('keeps changes outside the range', () => {
 		const other = day({ events: [event()] });
-		const result = closeRange(schedule({ '2026-01-10': other }), '2026-01-03', '2026-01-04');
+		const result = closeRange({ '2026-01-10': other }, '2026-01-03', '2026-01-04');
 		if (!result.ok) throw new Error(result.reason);
 		expect(result.days['2026-01-10']).toEqual(other);
 	});
 
 	it('does not change the schedule it gets', () => {
-		const input = schedule({ '2026-01-03': day() });
+		const input = { '2026-01-03': day() };
 		closeRange(input, '2026-01-03', '2026-01-04');
-		expect(input).toEqual(schedule({ '2026-01-03': day() }));
+		expect(input).toEqual({ '2026-01-03': day() });
 	});
 
 	it('takes 92 days and refuses 93', () => {
-		expect(closeRange(schedule(), '2026-01-01', '2026-04-02')).toMatchObject({
+		expect(closeRange({}, '2026-01-01', '2026-04-02')).toMatchObject({
 			ok: true,
 			count: 92
 		});
-		expect(closeRange(schedule(), '2026-01-01', '2026-04-03')).toEqual({
+		expect(closeRange({}, '2026-01-01', '2026-04-03')).toEqual({
 			ok: false,
 			reason: 'too-long'
 		});
 	});
 
 	it('refuses a last day before the first day', () => {
-		expect(closeRange(schedule(), '2026-01-02', '2026-01-01')).toEqual({
+		expect(closeRange({}, '2026-01-02', '2026-01-01')).toEqual({
 			ok: false,
 			reason: 'reversed'
 		});
 	});
 
 	it.each(['', '2026-02-30', 'soon'])('refuses "%s" as a date', (bad) => {
-		expect(closeRange(schedule(), bad, '2026-03-01')).toEqual({ ok: false, reason: 'invalid' });
+		expect(closeRange({}, bad, '2026-03-01')).toEqual({ ok: false, reason: 'invalid' });
 	});
 });
 
@@ -262,6 +262,40 @@ describe('clearMonth', () => {
 	it('removes the changes in that month only', () => {
 		const days = { '2026-01-03': day(), '2026-01-31': day(), '2026-02-01': day() };
 		expect(clearMonth(days, 2026, JAN)).toEqual({ '2026-02-01': day() });
+	});
+
+	describe('with an event from January 30 to March 2', () => {
+		const long = event({ title: 'Festival', lastDay: '2026-03-02' });
+		const days = { '2026-01-30': day({ events: [long] }) };
+		const shownIn = (left: Schedule['days']) =>
+			[0, 1, 2].map((month) =>
+				listEvents(schedule(left), 2026, month, '24').map((e) => [e.day, e.lastDay])
+			);
+
+		it('keeps the part after the month', () => {
+			expect(shownIn(clearMonth(days, 2026, JAN))).toEqual([[], [[1, 28]], [[1, 2]]]);
+		});
+
+		it('keeps the part before the month', () => {
+			expect(shownIn(clearMonth(days, 2026, 2))).toEqual([[[30, 31]], [[1, 28]], []]);
+		});
+
+		it('keeps both parts when the month is in the middle', () => {
+			expect(shownIn(clearMonth(days, 2026, 1))).toEqual([[[30, 31]], [], [[1, 2]]]);
+		});
+	});
+
+	it('keeps what the next month already has on the day that gets the rest of an event', () => {
+		const long = event({ title: 'Festival', lastDay: '2026-02-01' });
+		const own = day({ mode: 'closed', events: [event({ title: 'Own' })] });
+		const left = clearMonth(
+			{ '2026-01-31': day({ events: [long] }), '2026-02-01': own },
+			2026,
+			JAN
+		);
+		expect(Object.keys(left)).toEqual(['2026-02-01']);
+		expect(left['2026-02-01'].mode).toBe('closed');
+		expect(left['2026-02-01'].events.map((e) => e.title)).toEqual(['Festival', 'Own']);
 	});
 });
 

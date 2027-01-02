@@ -51,7 +51,8 @@ const isRecord = (v: unknown): v is Record<string, unknown> =>
 
 const isString = (v: unknown): v is string => typeof v === 'string';
 
-const isLogo = (v: unknown): v is string => isString(v) && /^(data:image\/.*)?$/.test(v);
+/** Also false for a picture file when the browser does not know its type. */
+export const isLogo = (v: unknown): v is string => isString(v) && /^(data:image\/.*)?$/.test(v);
 
 const isTime = (v: unknown): v is string => isString(v) && /^(([01]\d|2[0-3]):[0-5]\d)?$/.test(v);
 
@@ -133,4 +134,12 @@ export const saveTaproom = (data: TaproomData): void => {
 
 export const saveLogo = (logo: string): void => {
 	localStorage.setItem(LOGO_KEY, logo);
+};
+
+/** Calls `onSave` when the page saves in another tab of this browser. */
+export const onOtherTabSave = (onSave: () => void): void => {
+	window.addEventListener('storage', ({ key }) => {
+		// The key is null when the other tab clears everything.
+		if (key === null || key === STORAGE_KEY || key === LOGO_KEY) onSave();
+	});
 };

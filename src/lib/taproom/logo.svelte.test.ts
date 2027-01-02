@@ -34,6 +34,16 @@ describe('readLogo', () => {
 		await expect(readLogo(broken)).rejects.toThrow();
 	});
 
+	it('refuses a picture without a picture type, because it would be lost after a reload', async () => {
+		const canvas = new OffscreenCanvas(2, 2);
+		canvas.getContext('2d');
+		const png = await canvas.convertToBlob();
+		await expect(readLogo(new File([png], 'logo.png', { type: 'image/png' }))).resolves.toMatch(
+			/^data:image\/png/
+		);
+		await expect(readLogo(new File([png], 'logo'))).rejects.toThrow();
+	});
+
 	it('refuses a file that is too big', async () => {
 		const big = new File([new Uint8Array(MAX_LOGO_BYTES + 1)], 'logo.png', { type: 'image/png' });
 		await expect(readLogo(big)).rejects.toThrow();

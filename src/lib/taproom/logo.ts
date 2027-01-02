@@ -1,3 +1,5 @@
+import { isLogo } from './storage';
+
 /** localStorage has about 5 MB for the whole app, so the logo must be small. */
 export const MAX_LOGO_BYTES = 500_000;
 
@@ -44,6 +46,6 @@ export const readLogo = async (file: File): Promise<string> => {
 	const logo = await toDataUrl(
 		isSvg ? new Blob([withPixelSize(await file.text())], { type: file.type }) : file
 	);
-	if (!(await loadLogo(logo))) throw new Error('The logo is not a picture');
+	if (!isLogo(logo) || !(await loadLogo(logo))) throw new Error('The logo is not a picture');
 	return logo;
 };

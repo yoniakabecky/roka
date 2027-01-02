@@ -110,6 +110,29 @@ test('closes a range across two months and keeps it after a reload', async ({ pa
 	await expect(page.getByRole('button', { name: 'Edit February 7, 12–23' })).toBeVisible();
 });
 
+test('closes one day, also when the user clicks the filled last day again', async ({ page }) => {
+	await pickDate(page, 'First day', 'January 30, 2026');
+	await pickDate(page, 'Last day', 'January 30, 2026');
+	await expect(picker(page, 'Last day')).toHaveText('Jan 30, 2026');
+	await page.getByRole('button', { name: 'Close these days' }).click();
+	await expect(page.getByText('Closed 1 day(s).')).toBeVisible();
+});
+
+test('does not lose an event that was added in another tab', async ({ page, context }) => {
+	const other = await context.newPage();
+	await other.goto('/taproom');
+	await other.getByRole('button', { name: 'Edit January 17' }).click();
+	await other.getByRole('button', { name: 'Add event' }).click();
+	await other.getByLabel('Event name').fill('Live music');
+
+	await page.getByRole('button', { name: 'Next month' }).click();
+	await page.getByRole('button', { name: 'Previous month' }).click();
+	await page.reload();
+	await expect(
+		page.getByRole('button', { name: 'Edit January 17, 12–23, Live music' })
+	).toBeVisible();
+});
+
 test('clears the month only after a confirmation', async ({ page }) => {
 	await page.getByRole('button', { name: 'Edit January 16' }).click();
 	await page.getByRole('radio', { name: 'Taproom closed' }).click();
