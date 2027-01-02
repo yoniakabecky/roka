@@ -16,7 +16,7 @@ import {
 	type DayMode,
 	type TaproomEvent
 } from '#lib/taproom/schedule.js';
-import { loadTaproom, saveTaproom, type TaproomData } from '#lib/taproom/storage.js';
+import { loadTaproom, saveLogo, saveTaproom, type TaproomData } from '#lib/taproom/storage.js';
 
 const toPng = (canvas: HTMLCanvasElement): Promise<Blob | null> =>
 	new Promise((done) => canvas.toBlob(done, 'image/png'));
@@ -33,18 +33,21 @@ const createTaproom = () => {
 	const earlier = $derived(selectedKey ? earlierEvents(data.days, selectedKey) : []);
 	const mode = $derived<DayMode>(entry?.mode ?? 'usual');
 
+	const trySave = (save: () => void) => {
+		try {
+			save();
+		} catch {
+			toast.error(
+				'This browser cannot save your changes. Save the picture before you close the page.',
+				{ id: 'taproom-storage' }
+			);
+		}
+	};
+
 	// Every change goes to localStorage. The state lives as long as the app, so no cleanup.
 	$effect.root(() => {
-		$effect(() => {
-			try {
-				saveTaproom(data);
-			} catch {
-				toast.error(
-					'This browser cannot save your changes. Save the picture before you close the page.',
-					{ id: 'taproom-storage' }
-				);
-			}
-		});
+		$effect(() => trySave(() => saveTaproom(data)));
+		$effect(() => trySave(() => saveLogo(data.logo)));
 	});
 
 	const showMonth = (year: number, month: number) => {

@@ -17,6 +17,11 @@ const stored = (): TaproomData => {
 	return JSON.parse(localStorage.getItem(KEY)!);
 };
 
+const storedLogo = () => {
+	flushSync();
+	return localStorage.getItem('roka_taproom_logo');
+};
+
 // taproom.svelte.ts exports one shared state. A unique query makes Vite load a new copy of the
 // module, so each test gets its own state.
 let fresh = 0;
@@ -152,7 +157,7 @@ describe('logo', () => {
 	it('saves the logo and puts it in the picture', async () => {
 		const taproom = await freshTaproom();
 		await taproom.setLogo(svg(RED));
-		expect(stored().logo).toMatch(/^data:image\/svg/);
+		expect(storedLogo()).toMatch(/^data:image\/svg/);
 
 		await taproom.savePicture();
 		const image = await createImageBitmap(vi.mocked(downloadBlob).mock.calls[0][0]);
@@ -161,19 +166,33 @@ describe('logo', () => {
 		expect([...ctx.getImageData(1000, 1290, 1, 1).data]).toEqual([255, 0, 0, 255]);
 	});
 
+	it('does not save the logo again when something else changes', async () => {
+		const taproom = await freshTaproom();
+		await taproom.setLogo(svg(RED));
+		flushSync();
+		const setItem = vi.spyOn(Storage.prototype, 'setItem');
+		taproom.data.theme = 'sky';
+		flushSync();
+		expect(setItem.mock.calls.map(([key]) => key)).toEqual([KEY]);
+		expect(setItem.mock.calls[0][1]).not.toContain('data:image');
+
+		const reloaded = await freshTaproom();
+		expect(reloaded.data.logo).toBe(taproom.data.logo);
+	});
+
 	it('removes the logo', async () => {
 		const taproom = await freshTaproom();
 		await taproom.setLogo(svg(RED));
 		taproom.data.logo = '';
-		expect(stored().logo).toBe('');
+		expect(storedLogo()).toBe('');
 	});
 
 	it('keeps the old logo and tells the user when the file is bad', async () => {
 		const taproom = await freshTaproom();
 		await taproom.setLogo(svg(RED));
-		const before = stored().logo;
+		const before = storedLogo();
 		await taproom.setLogo(svg('hello'));
-		expect(stored().logo).toBe(before);
+		expect(storedLogo()).toBe(before);
 		expect(toast.error).toHaveBeenCalledOnce();
 	});
 });
