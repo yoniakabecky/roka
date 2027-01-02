@@ -11,7 +11,6 @@
 	} from '#lib/components/ui/dialog/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
 	import { monthText, weekdayText } from '#lib/taproom/date-text.js';
-	import type { Clock } from '#lib/taproom/schedule.js';
 	import type { ThemeName } from '#lib/taproom/storage.js';
 	import ImageIcon from '@lucide/svelte/icons/image';
 	import Trash2Icon from '@lucide/svelte/icons/trash-2';
@@ -32,11 +31,6 @@
 		{ value: 'stout', label: 'Stout brown' },
 		{ value: 'sky', label: 'Beer garden blue' },
 		{ value: 'gold', label: 'Ale gold' }
-	]);
-	const clocks = $derived<{ value: Clock; label: string }[]>([
-		// wuchale skips text that starts with a number, if it has no comment.
-		{ value: '24', label: /* @wc-include */ '24-hour (15–22)' },
-		{ value: '12', label: /* @wc-include */ '12-hour (3–10pm)' }
 	]);
 	const weekStarts = $derived(
 		([1, 0] as const).map((day) => ({
@@ -93,10 +87,6 @@
 		<div class="flex flex-col gap-1">
 			<Label for="taproom-theme">Colors</Label>
 			<PickOne id="taproom-theme" label="Colors" options={themes} bind:value={data.theme} />
-		</div>
-		<div class="flex flex-col gap-1">
-			<Label for="taproom-clock">Clock</Label>
-			<PickOne id="taproom-clock" label="Clock" options={clocks} bind:value={data.clock} />
 		</div>
 		<div class="flex flex-col gap-1">
 			<Label for="taproom-week-start">Week starts on</Label>

@@ -1,6 +1,5 @@
 // Months are 0-based here, as in `Date`. Times are 'HH:MM', or '' when not set.
 
-export type Clock = '24' | '12';
 /** 0 is Sunday and 1 is Monday, as in `Date.getDay()`. */
 export type WeekStart = 0 | 1;
 export type DayMode = 'usual' | 'custom' | 'closed';
@@ -163,44 +162,25 @@ export const getDayInfo = (
 
 /* Text in the picture. It stays in English in both app languages. */
 
-const clockText = (time: string, clock: Clock, suffix = true): string => {
+const clockText = (time: string): string => {
 	const [hours, minutes] = time.split(':').map(Number);
-	const tail = minutes ? `:${pad(minutes)}` : '';
-	if (clock === '24') return `${hours}${tail}`;
-	return `${hours % 12 || 12}${tail}${suffix ? (hours < 12 ? 'am' : 'pm') : ''}`;
-};
-
-const spanText = (from: string, to: string, clock: Clock): string => {
-	const sameHalf = from < '12:00' === to < '12:00';
-	return `${clockText(from, clock, !sameHalf)}–${clockText(to, clock)}`;
+	return minutes ? `${hours}:${pad(minutes)}` : `${hours}`;
 };
 
 /** The hours in numbers, or '' when a time is not set. */
-export const hoursSpan = ({ from, to }: UsualDay, clock: Clock): string => {
+export const hoursSpan = ({ from, to }: UsualDay): string => {
 	if (!from || !to) return '';
 	// Closing at midnight reads as 18–24, because 18–0 looks like a mistake.
-	if (clock === '24' && to === '00:00') return `${clockText(from, clock)}–24`;
-	return spanText(from, to, clock);
+	return `${clockText(from)}–${to === '00:00' ? 24 : clockText(to)}`;
 };
 
-export const hoursText = (hours: UsualDay, clock: Clock): string =>
-	hours.open ? hoursSpan(hours, clock) || 'Open' : 'Closed';
+export const hoursText = (hours: UsualDay): string =>
+	hours.open ? hoursSpan(hours) || 'Open' : 'Closed';
 
-export const eventTimeText = (
-	{ time, end }: Pick<TaproomEvent, 'time' | 'end'>,
-	clock: Clock
-): string => {
-	if (!time) return '';
-	if (clock === '24') return end ? `${time}–${end}` : time;
-	return end ? spanText(time, end, clock) : clockText(time, clock);
-};
+export const eventTimeText = ({ time, end }: Pick<TaproomEvent, 'time' | 'end'>): string =>
+	time && end ? `${time}–${end}` : time;
 
-export const listEvents = (
-	{ days }: Schedule,
-	year: number,
-	month: number,
-	clock: Clock
-): ListedEvent[] => {
+export const listEvents = ({ days }: Schedule, year: number, month: number): ListedEvent[] => {
 	const first = toDateKey(year, month, 1);
 	const end = toDateKey(year, month, daysInMonth(year, month));
 	const dayOf = (key: string) => Number(key.slice(-2));
@@ -215,7 +195,7 @@ export const listEvents = (
 			day,
 			lastDay,
 			title: event.title,
-			sub: [eventTimeText(event, clock), event.info.trim()].filter(Boolean).join(', ')
+			sub: [eventTimeText(event), event.info.trim()].filter(Boolean).join(', ')
 		}));
 };
 

@@ -13,7 +13,6 @@ const poster = (over: Partial<TaproomData> = {}): TaproomData => ({
 	format: 'post',
 	logo: '',
 	theme: 'bottle',
-	clock: '24',
 	weekStart: 1,
 	week: createUsualWeek(),
 	days: {},
@@ -226,7 +225,7 @@ describe('drawPoster', () => {
 			expect(Math.abs(above - below)).toBeLessThanOrEqual(2);
 		});
 
-		it('has room for the low part of the "p" in "pm" in the lowest glass', () => {
+		it('has room for the low part of the "p" in "Open" in the lowest glass', () => {
 			const { below } = space(4, 8, { naturalWidth: 50, naturalHeight: 50 });
 			expect(below).toBeGreaterThanOrEqual(8);
 		});

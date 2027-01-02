@@ -11,7 +11,6 @@ const DEFAULTS: TaproomData = {
 	format: 'post',
 	logo: '',
 	theme: 'bottle',
-	clock: '24',
 	weekStart: 1,
 	week: createUsualWeek(),
 	days: {}
@@ -23,7 +22,6 @@ const SAVED: TaproomData = {
 	format: 'story',
 	logo: 'data:image/png;base64,AAAA',
 	theme: 'sky',
-	clock: '12',
 	weekStart: 0,
 	week: createUsualWeek().map((d) => ({ ...d, open: true })),
 	days: {
@@ -110,7 +108,6 @@ describe('loadTaproom', () => {
 		['month', 12],
 		['format', 'reel'],
 		['theme', 'pink'],
-		['clock', 24],
 		['weekStart', 3],
 		['week', []],
 		['week', [null, null, null, null, null, null, null]],
