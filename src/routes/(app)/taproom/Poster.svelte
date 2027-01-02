@@ -17,7 +17,12 @@
 		onselect: (day: number) => void;
 	} = $props();
 
-	let boxes = $state.raw<DayBox[]>([]);
+	let drawn = $state.raw<{ year: number; month: number; boxes: DayBox[] }>();
+
+	// The old picture stays until the new month has its fonts. Its days must not open other dates.
+	const boxes = $derived(
+		drawn?.year === data.year && drawn.month === data.month ? drawn.boxes : []
+	);
 
 	const size = $derived(POSTER_SIZE[data.format]);
 
@@ -26,7 +31,9 @@
 		const poster = $state.snapshot(data);
 		let stale = false;
 		loadPosterAssets(poster).then((logo) => {
-			if (!stale) boxes = drawPoster(canvas.getContext('2d')!, poster, logo);
+			if (stale) return;
+			const { year, month } = poster;
+			drawn = { year, month, boxes: drawPoster(canvas.getContext('2d')!, poster, logo) };
 		});
 		return () => {
 			stale = true;
