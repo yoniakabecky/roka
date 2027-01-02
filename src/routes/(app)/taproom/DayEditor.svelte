@@ -110,8 +110,13 @@
 			</div>
 			<div class="grid grid-cols-2 gap-3">
 				<div class="flex flex-col gap-1">
-					<Label for="event-{i}-time">Starts</Label>
-					<TimePicker id="event-{i}-time" label="Starts" optional bind:value={event.time} />
+					<Label for="event-{i}-time">Starts (optional)</Label>
+					<TimePicker
+						id="event-{i}-time"
+						label="Starts (optional)"
+						optional
+						bind:value={event.time}
+					/>
 				</div>
 				<div class="flex flex-col gap-1">
 					<Label for="event-{i}-end">Ends (optional)</Label>
@@ -131,7 +136,7 @@
 				/>
 			</div>
 			<div class="flex flex-col gap-1">
-				<Label for="event-{i}-info">Details</Label>
+				<Label for="event-{i}-info">Details (optional)</Label>
 				<Input id="event-{i}-info" maxlength={80} bind:value={event.info} />
 			</div>
 			<Button variant="destructive" size="sm" class="self-start" onclick={() => removeEvent(event)}>

@@ -114,6 +114,7 @@ describe('eventTimeText', () => {
 		['19:00', '21:00', '19:00–21:00'],
 		['11:00', '13:30', '11:00–13:30'],
 		['19:00', '', '19:00'],
+		['', '21:00', '–21:00'],
 		['', '', '']
 	])('writes start "%s" and end "%s"', (time, end, text) => {
 		expect(eventTimeText({ time, end })).toBe(text);
@@ -202,7 +203,7 @@ describe('closeRange', () => {
 			.sort();
 
 	it('closes a range across two months', () => {
-		const result = closeRange({}, '2026-01-30', '2026-02-02');
+		const result = closeRange(schedule(), '2026-01-30', '2026-02-02');
 		if (!result.ok) throw new Error(result.reason);
 		expect(result.count).toBe(4);
 		expect(closedKeys(result.days)).toEqual([
@@ -215,44 +216,44 @@ describe('closeRange', () => {
 
 	it('keeps the events and the different hours on the closed days', () => {
 		const before = day({ mode: 'custom', from: '10:00', to: '14:00', events: [event()] });
-		const result = closeRange({ '2026-01-03': before }, '2026-01-03', '2026-01-03');
+		const result = closeRange(schedule({ '2026-01-03': before }), '2026-01-03', '2026-01-03');
 		if (!result.ok) throw new Error(result.reason);
 		expect(result.days['2026-01-03']).toEqual({ ...before, mode: 'closed' });
 	});
 
 	it('keeps changes outside the range', () => {
 		const other = day({ events: [event()] });
-		const result = closeRange({ '2026-01-10': other }, '2026-01-03', '2026-01-04');
+		const result = closeRange(schedule({ '2026-01-10': other }), '2026-01-03', '2026-01-04');
 		if (!result.ok) throw new Error(result.reason);
 		expect(result.days['2026-01-10']).toEqual(other);
 	});
 
 	it('does not change the schedule it gets', () => {
-		const input = { '2026-01-03': day() };
+		const input = schedule({ '2026-01-03': day() });
 		closeRange(input, '2026-01-03', '2026-01-04');
-		expect(input).toEqual({ '2026-01-03': day() });
+		expect(input).toEqual(schedule({ '2026-01-03': day() }));
 	});
 
 	it('takes 92 days and refuses 93', () => {
-		expect(closeRange({}, '2026-01-01', '2026-04-02')).toMatchObject({
+		expect(closeRange(schedule(), '2026-01-01', '2026-04-02')).toMatchObject({
 			ok: true,
 			count: 92
 		});
-		expect(closeRange({}, '2026-01-01', '2026-04-03')).toEqual({
+		expect(closeRange(schedule(), '2026-01-01', '2026-04-03')).toEqual({
 			ok: false,
 			reason: 'too-long'
 		});
 	});
 
 	it('refuses a last day before the first day', () => {
-		expect(closeRange({}, '2026-01-02', '2026-01-01')).toEqual({
+		expect(closeRange(schedule(), '2026-01-02', '2026-01-01')).toEqual({
 			ok: false,
 			reason: 'reversed'
 		});
 	});
 
 	it.each(['', '2026-02-30', 'soon'])('refuses "%s" as a date', (bad) => {
-		expect(closeRange({}, bad, '2026-03-01')).toEqual({ ok: false, reason: 'invalid' });
+		expect(closeRange(schedule(), bad, '2026-03-01')).toEqual({ ok: false, reason: 'invalid' });
 	});
 });
 

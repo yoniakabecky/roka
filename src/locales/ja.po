@@ -727,8 +727,8 @@ msgstr "グラスに表示する短い名前（任意）"
 
 #: src/routes/(app)/taproom/DayEditor.svelte
 #: src/routes/(app)/taproom/DayEditor.svelte
-msgid "Starts"
-msgstr "開始"
+msgid "Starts (optional)"
+msgstr "開始（任意）"
 
 #: src/routes/(app)/taproom/DayEditor.svelte
 #: src/routes/(app)/taproom/DayEditor.svelte
@@ -736,8 +736,8 @@ msgid "Ends (optional)"
 msgstr "終了（任意）"
 
 #: src/routes/(app)/taproom/DayEditor.svelte
-msgid "Details"
-msgstr "詳細"
+msgid "Details (optional)"
+msgstr "詳細（任意）"
 
 #. 0: i + 1
 #: src/routes/(app)/taproom/DayEditor.svelte

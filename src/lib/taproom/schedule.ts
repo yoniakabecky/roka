@@ -178,7 +178,7 @@ export const hoursText = (hours: UsualDay): string =>
 	hours.open ? hoursSpan(hours) || 'Open' : 'Closed';
 
 export const eventTimeText = ({ time, end }: Pick<TaproomEvent, 'time' | 'end'>): string =>
-	time && end ? `${time}–${end}` : time;
+	end ? `${time}–${end}` : time;
 
 export const listEvents = ({ days }: Schedule, year: number, month: number): ListedEvent[] => {
 	const first = toDateKey(year, month, 1);
@@ -209,7 +209,11 @@ export const parseDateKey = (key: string): Date | null => {
 };
 
 /** Closes each day from `from` to `to` ('YYYY-MM-DD'). Events on those days stay. */
-export const closeRange = (days: Schedule['days'], from: string, to: string): CloseRangeResult => {
+export const closeRange = (
+	{ week, days }: Schedule,
+	from: string,
+	to: string
+): CloseRangeResult => {
 	const first = parseDateKey(from);
 	const last = parseDateKey(to);
 	if (!first || !last) return { ok: false, reason: 'invalid' };
@@ -221,8 +225,9 @@ export const closeRange = (days: Schedule['days'], from: string, to: string): Cl
 
 	const next = { ...days };
 	for (let i = 0; i < count; i++) {
-		const key = keyOf(new Date(first.getFullYear(), first.getMonth(), first.getDate() + i));
-		next[key] = { ...(days[key] ?? createDayEntry()), mode: 'closed' };
+		const date = new Date(first.getFullYear(), first.getMonth(), first.getDate() + i);
+		const key = keyOf(date);
+		next[key] = withMode(days[key] ?? createDayEntry(), 'closed', week[date.getDay()]);
 	}
 	return { ok: true, count, days: next };
 };

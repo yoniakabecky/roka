@@ -64,20 +64,28 @@ test('adds an event with the keyboard and keeps it after a reload', async ({ pag
 	await page.getByRole('button', { name: 'Add event' }).press('Enter');
 	await expect(page.getByLabel('Event name')).toBeFocused();
 	await page.keyboard.type('生演奏 Live');
-	await pick(page, 'Starts', '19:00');
+	await pick(page, 'Starts \\(optional\\)', '19:00');
 	await expect(
 		page.getByRole('button', { name: 'Edit January 17, 12–23, 生演奏 Live' })
 	).toBeVisible();
 
 	await page.reload();
 	await page.getByRole('button', { name: 'Edit January 17, 12–23, 生演奏 Live' }).click();
-	await expect(picker(page, 'Starts')).toHaveText('19:00');
-	await pick(page, 'Starts', 'No time');
-	await expect(picker(page, 'Starts')).toHaveText('No time');
+	await expect(picker(page, 'Starts \\(optional\\)')).toHaveText('19:00');
+	await pick(page, 'Starts \\(optional\\)', 'No time');
+	await expect(picker(page, 'Starts \\(optional\\)')).toHaveText('No time');
 	await page.getByRole('button', { name: 'Remove event' }).click();
 	await expect(
 		page.getByRole('button', { name: 'Edit January 17, 12–23', exact: true })
 	).toBeVisible();
+});
+
+test('shows an event that has only an end time', async ({ page }) => {
+	await page.getByRole('button', { name: 'Edit January 17' }).click();
+	await page.getByRole('button', { name: 'Add event' }).click();
+	await expect(picker(page, 'Starts \\(optional\\)')).toHaveText('No time');
+	await pick(page, 'Ends \\(optional\\)', '21:00');
+	await expect(picker(page, 'Ends \\(optional\\)')).toHaveText('21:00');
 });
 
 test('adds an event of two days, and opens it from its second day', async ({ page }) => {
