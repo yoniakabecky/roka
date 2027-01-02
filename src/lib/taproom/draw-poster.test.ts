@@ -1,24 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import { bandLabel, drawPoster, hiddenEventCount, posterText } from './draw-poster';
-import { createUsualWeek, type DayEntry, type TaproomEvent } from './schedule';
+import { createUsualWeek, toDateKey } from './schedule';
 import type { TaproomData } from './storage';
+import { day, event } from './test-data';
 
-const event = (over: Partial<TaproomEvent> = {}): TaproomEvent => ({
-	title: 'Live music night',
-	short: '',
-	time: '19:00',
-	end: '',
-	info: '',
-	...over
-});
-
-const day = (over: Partial<DayEntry> = {}): DayEntry => ({
-	mode: 'usual',
-	from: '15:00',
-	to: '22:00',
-	events: [],
-	...over
-});
+// Months are 0-based, as in Date. August 2026 has six rows.
+const AUG = 7;
 
 const poster = (over: Partial<TaproomData> = {}): TaproomData => ({
 	year: 2026,
@@ -33,11 +20,11 @@ const poster = (over: Partial<TaproomData> = {}): TaproomData => ({
 	...over
 });
 
-/** One event on each of the first `count` days. */
-const daysWithEvents = (count: number): TaproomData['days'] =>
+/** One event on each of the first `count` days of a month in 2026. */
+const daysWithEvents = (count: number, month = 0): TaproomData['days'] =>
 	Object.fromEntries(
 		Array.from({ length: count }, (_, i) => [
-			`2026-01-${String(i + 1).padStart(2, '0')}`,
+			toDateKey(2026, month, i + 1),
 			day({ events: [event({ title: `Event ${i + 1}` })] })
 		])
 	);
@@ -182,9 +169,7 @@ describe('drawPoster', () => {
 	});
 
 	it('keeps six rows above the event list', () => {
-		const days = Object.fromEntries(
-			Object.entries(daysWithEvents(8)).map(([k, v]) => [k.replace('-01-', '-08-'), v])
-		);
+		const days = daysWithEvents(8, AUG);
 		const { boxes, texts } = draw(poster({ month: 7, days }));
 		expect(new Set(boxes.map((b) => b.y)).size).toBe(6);
 		expect(Math.max(...boxes.map((b) => b.y + b.h)) * 1350).toBeLessThan(1350 - 50 - 4 * 60);
@@ -220,7 +205,7 @@ describe('drawPoster', () => {
 			const entry = { mode: 'custom', from: '12:00', to: '18:00' } as const;
 			const days = Object.fromEntries(
 				Array.from({ length: count }, (_, i) => [
-					`2027-${String(month + 1).padStart(2, '0')}-${String(i + 6).padStart(2, '0')}`,
+					toDateKey(2027, month, i + 6),
 					day({ ...entry, events: [event()] })
 				])
 			);
@@ -254,7 +239,7 @@ describe('drawPoster', () => {
 	])('keeps Japanese lines apart in the event list with %s', (_, month, count) => {
 		const days = Object.fromEntries(
 			Array.from({ length: count }, (_, i) => [
-				`2026-${String(month + 1).padStart(2, '0')}-${String(i + 1).padStart(2, '0')}`,
+				toDateKey(2026, month, i + 1),
 				day({ events: [event({ title: `麦酒祭${i}`, info: `公園${i}`, time: '' })] })
 			])
 		);
@@ -318,9 +303,7 @@ describe('drawPoster', () => {
 		expect(roomy.above).toBeGreaterThanOrEqual(10);
 		expect(Math.abs(roomy.above - roomy.below)).toBeLessThanOrEqual(1);
 
-		const days = Object.fromEntries(
-			Object.entries(daysWithEvents(8)).map(([k, v]) => [k.replace('-01-', '-08-'), v])
-		);
+		const days = daysWithEvents(8, AUG);
 		const low = band(poster({ month: 7, days }));
 		expect(low.above).toBeGreaterThanOrEqual(5);
 		expect(low.above).toBeLessThan(roomy.above);
@@ -409,9 +392,7 @@ describe('drawPoster', () => {
 });
 
 describe('logo', () => {
-	const augustWithEvents = Object.fromEntries(
-		Object.entries(daysWithEvents(8)).map(([k, v]) => [k.replace('-01-', '-08-'), v])
-	);
+	const augustWithEvents = daysWithEvents(8, AUG);
 
 	it.each([
 		['wide', 1000, 100],
@@ -445,7 +426,7 @@ describe('logo', () => {
 	] as const)(
 		'has the event list right under the glasses with %s',
 		(_, year, month, format, label) => {
-			const key = `${year}-${String(month + 1).padStart(2, '0')}-02`;
+			const key = toDateKey(year, month, 2);
 			const { lines, boxes, canvas } = draw(
 				poster({ year, month, format, days: { [key]: day({ events: [event()] }) } })
 			);

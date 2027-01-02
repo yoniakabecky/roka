@@ -11,8 +11,11 @@ import {
 
 const STORAGE_KEY = 'roka_taproom';
 
-export type PosterFormat = 'post' | 'story';
-export type ThemeName = 'bottle' | 'stout' | 'sky' | 'gold';
+const FORMATS = ['post', 'story'] as const;
+const THEME_NAMES = ['bottle', 'stout', 'sky', 'gold'] as const;
+
+export type PosterFormat = (typeof FORMATS)[number];
+export type ThemeName = (typeof THEME_NAMES)[number];
 
 export type TaproomData = Schedule & {
 	year: number;
@@ -106,13 +109,9 @@ export const loadTaproom = (): TaproomData => {
 		return {
 			year: pick(stored.year, isYear, defaults.year),
 			month: pick(stored.month, isMonth, defaults.month),
-			format: pick(stored.format, isOneOf<PosterFormat>('post', 'story'), defaults.format),
+			format: pick(stored.format, isOneOf(...FORMATS), defaults.format),
 			logo: pick(stored.logo, isLogo, defaults.logo),
-			theme: pick(
-				stored.theme,
-				isOneOf<ThemeName>('bottle', 'stout', 'sky', 'gold'),
-				defaults.theme
-			),
+			theme: pick(stored.theme, isOneOf(...THEME_NAMES), defaults.theme),
 			clock: pick(stored.clock, isOneOf<Clock>('24', '12'), defaults.clock),
 			weekStart: pick(stored.weekStart, isOneOf<WeekStart>(0, 1), defaults.weekStart),
 			week: pick(stored.week, isWeek, defaults.week),

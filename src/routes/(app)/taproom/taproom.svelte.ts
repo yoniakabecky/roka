@@ -1,11 +1,12 @@
 import { toast } from 'svelte-sonner';
 import { downloadBlob } from '#lib/download.js';
-import { drawPoster, posterText } from '#lib/taproom/draw-poster.js';
-import { loadLogo, readLogo } from '#lib/taproom/logo.js';
-import { loadPosterFonts } from '#lib/taproom/poster-fonts.js';
+import { drawPoster } from '#lib/taproom/draw-poster.js';
+import { readLogo } from '#lib/taproom/logo.js';
+import { loadPosterAssets } from '#lib/taproom/poster-assets.js';
 import {
 	clearMonth as clearMonthDays,
 	closeRange,
+	createDayEntry,
 	earlierEvents,
 	parseDateKey,
 	shiftMonth,
@@ -72,8 +73,8 @@ const createTaproom = () => {
 	/** The stored entry of the picked day. Makes one when the day has no changes yet. */
 	const ensureEntry = (): DayEntry | null => {
 		if (selectedDay === null || !selectedKey) return null;
-		const usual = data.week[new Date(data.year, data.month, selectedDay).getDay()];
-		data.days[selectedKey] ??= { mode: 'usual', from: usual.from, to: usual.to, events: [] };
+		const date = new Date(data.year, data.month, selectedDay);
+		data.days[selectedKey] ??= createDayEntry(data.week, date);
 		return data.days[selectedKey];
 	};
 
@@ -112,18 +113,11 @@ const createTaproom = () => {
 		}
 	};
 
-	const removeLogo = () => {
-		data.logo = '';
-	};
-
 	const savePicture = async () => {
 		saving = true;
 		try {
 			const poster = $state.snapshot(data);
-			const [logo] = await Promise.all([
-				loadLogo(poster.logo),
-				loadPosterFonts(posterText(poster))
-			]);
+			const logo = await loadPosterAssets(poster);
 			const canvas = document.createElement('canvas');
 			drawPoster(canvas.getContext('2d')!, poster, logo);
 			const blob = await toPng(canvas);
@@ -171,7 +165,6 @@ const createTaproom = () => {
 		closeDays,
 		clearMonth,
 		setLogo,
-		removeLogo,
 		savePicture
 	};
 };

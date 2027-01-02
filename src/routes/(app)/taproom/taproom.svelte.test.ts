@@ -164,7 +164,7 @@ describe('logo', () => {
 	it('removes the logo', async () => {
 		const taproom = await freshTaproom();
 		await taproom.setLogo(svg(RED));
-		taproom.removeLogo();
+		taproom.data.logo = '';
 		expect(stored().logo).toBe('');
 	});
 

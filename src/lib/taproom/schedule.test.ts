@@ -12,31 +12,14 @@ import {
 	monthGrid,
 	shiftMonth,
 	toDateKey,
+	timeChoices,
 	type DayEntry,
-	type Schedule,
-	type TaproomEvent,
-	timeChoices
+	type Schedule
 } from './schedule';
+import { day, event } from './test-data';
 
 // January 2026 starts on a Thursday. Months are 0-based, as in Date.
 const JAN = 0;
-
-const event = (over: Partial<TaproomEvent> = {}): TaproomEvent => ({
-	title: 'Live music',
-	short: '',
-	time: '19:00',
-	end: '',
-	info: '',
-	...over
-});
-
-const day = (over: Partial<DayEntry> = {}): DayEntry => ({
-	mode: 'usual',
-	from: '15:00',
-	to: '22:00',
-	events: [],
-	...over
-});
 
 const schedule = (days: Schedule['days'] = {}): Schedule => ({ week: createUsualWeek(), days });
 
@@ -50,7 +33,6 @@ describe('getDayInfo', () => {
 	it('uses the usual week when the day has no changes', () => {
 		// Saturday
 		expect(getDayInfo(schedule(), 2026, JAN, 3)).toEqual({
-			key: '2026-01-03',
 			open: true,
 			differentHours: false,
 			from: '12:00',
