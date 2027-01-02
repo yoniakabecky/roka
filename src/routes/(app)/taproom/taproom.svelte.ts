@@ -1,3 +1,4 @@
+import { flushSync } from 'svelte';
 import { toast } from 'svelte-sonner';
 import { downloadBlob } from '#lib/download.js';
 import { drawPoster } from '#lib/taproom/draw-poster.js';
@@ -11,12 +12,19 @@ import {
 	parseDateKey,
 	shiftMonth,
 	toDateKey,
+	withMode,
 	type CloseRangeResult,
 	type DayEntry,
 	type DayMode,
 	type TaproomEvent
 } from '#lib/taproom/schedule.js';
-import { loadTaproom, saveLogo, saveTaproom, type TaproomData } from '#lib/taproom/storage.js';
+import {
+	loadTaproom,
+	onOtherTabSave,
+	saveLogo,
+	saveTaproom,
+	type TaproomData
+} from '#lib/taproom/storage.js';
 
 const toPng = (canvas: HTMLCanvasElement): Promise<Blob | null> =>
 	new Promise((done) => canvas.toBlob(done, 'image/png'));
@@ -44,10 +52,28 @@ const createTaproom = () => {
 		}
 	};
 
+	/** True while this tab takes the data of another tab. That data is already saved. */
+	let receiving = false;
+
 	// Every change goes to localStorage. The state lives as long as the app, so no cleanup.
 	$effect.root(() => {
-		$effect(() => trySave(() => saveTaproom(data)));
-		$effect(() => trySave(() => saveLogo(data.logo)));
+		$effect(() => {
+			const current = $state.snapshot(data);
+			if (!receiving) trySave(() => saveTaproom(current));
+		});
+		$effect(() => {
+			const { logo } = data;
+			if (!receiving) trySave(() => saveLogo(logo));
+		});
+	});
+
+	// Without this, the next change in this tab would write old data over the work of the other tab.
+	onOtherTabSave(() => {
+		receiving = true;
+		// Each tab stays on its own month.
+		Object.assign(data, loadTaproom(), { year: data.year, month: data.month });
+		flushSync();
+		receiving = false;
 	});
 
 	const showMonth = (year: number, month: number) => {
@@ -75,15 +101,16 @@ const createTaproom = () => {
 
 	/** The stored entry of the picked day. Makes one when the day has no changes yet. */
 	const ensureEntry = (): DayEntry | null => {
-		if (selectedDay === null || !selectedKey) return null;
-		const date = new Date(data.year, data.month, selectedDay);
-		data.days[selectedKey] ??= createDayEntry(data.week, date);
+		if (!selectedKey) return null;
+		data.days[selectedKey] ??= createDayEntry();
 		return data.days[selectedKey];
 	};
 
 	const setMode = (next: DayMode) => {
 		const own = ensureEntry();
-		if (own) own.mode = next;
+		if (!own || selectedDay === null) return;
+		const usual = data.week[new Date(data.year, data.month, selectedDay).getDay()];
+		Object.assign(own, withMode(own, next, usual));
 	};
 
 	const addEvent = () => {
@@ -95,7 +122,7 @@ const createTaproom = () => {
 	};
 
 	const closeDays = (from: string, to: string): CloseRangeResult => {
-		const result = closeRange($state.snapshot(data), from, to);
+		const result = closeRange($state.snapshot(data.days), from, to);
 		if (result.ok) {
 			data.days = result.days;
 			const [year, month] = from.split('-').map(Number);

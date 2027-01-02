@@ -18,7 +18,10 @@ export type TaproomEvent = {
 	lastDay?: string;
 };
 
-/** Changes to one day. `from` and `to` count only when the mode is 'custom'. */
+/**
+ * Changes to one day. `from` and `to` count only when the mode is 'custom'.
+ * They are '' until the day gets different hours, so that they never hold old usual hours.
+ */
 export type DayEntry = { mode: DayMode; from: string; to: string; events: TaproomEvent[] };
 
 /** `week` has seven days and starts on Sunday. `days` uses 'YYYY-MM-DD' keys. */
@@ -48,6 +51,9 @@ const monthPrefix = (year: number, month: number): string => `${year}-${pad(mont
 export const toDateKey = (year: number, month: number, day: number): string =>
 	monthPrefix(year, month) + pad(day);
 
+const keyOf = (date: Date): string =>
+	toDateKey(date.getFullYear(), date.getMonth(), date.getDate());
+
 export const createUsualWeek = (): UsualDay[] => [
 	{ open: true, from: '12:00', to: '20:00' },
 	{ open: false, from: '15:00', to: '22:00' },
@@ -67,10 +73,15 @@ export const timeChoices = (current: string): string[] => {
 	return current && !times.includes(current) ? [...times, current].sort() : times;
 };
 
-/** The entry of a day that has no changes yet. It has the usual hours of its weekday. */
-export const createDayEntry = (week: UsualDay[], date: Date): DayEntry => {
-	const { from, to } = week[date.getDay()];
-	return { mode: 'usual', from, to, events: [] };
+/** The entry of a day that has no changes yet. */
+export const createDayEntry = (): DayEntry => ({ mode: 'usual', from: '', to: '', events: [] });
+
+/** Gives the entry another mode. Different hours start from the usual hours, until the user changes them. */
+export const withMode = (entry: DayEntry, mode: DayMode, usual: UsualDay): DayEntry => {
+	const changed = entry.mode === 'custom' && (entry.from !== usual.from || entry.to !== usual.to);
+	const own = entry.mode === 'custom' && !changed ? { from: '', to: '' } : entry;
+	const { from, to } = mode === 'custom' && !own.from && !own.to ? usual : own;
+	return { ...entry, mode, from, to };
 };
 
 /* Month math */
@@ -214,15 +225,11 @@ export const parseDateKey = (key: string): Date | null => {
 	const [year, month, day] = key.split('-').map(Number);
 	const date = new Date(year, month - 1, day);
 	// `Date` turns February 30 into March 2, so check that the date is still the same.
-	return toDateKey(date.getFullYear(), date.getMonth(), date.getDate()) === key ? date : null;
+	return keyOf(date) === key ? date : null;
 };
 
 /** Closes each day from `from` to `to` ('YYYY-MM-DD'). Events on those days stay. */
-export const closeRange = (
-	{ week, days }: Schedule,
-	from: string,
-	to: string
-): CloseRangeResult => {
+export const closeRange = (days: Schedule['days'], from: string, to: string): CloseRangeResult => {
 	const first = parseDateKey(from);
 	const last = parseDateKey(to);
 	if (!first || !last) return { ok: false, reason: 'invalid' };
@@ -234,15 +241,40 @@ export const closeRange = (
 
 	const next = { ...days };
 	for (let i = 0; i < count; i++) {
-		const date = new Date(first.getFullYear(), first.getMonth(), first.getDate() + i);
-		const key = toDateKey(date.getFullYear(), date.getMonth(), date.getDate());
-		next[key] = { ...(days[key] ?? createDayEntry(week, date)), mode: 'closed' };
+		const key = keyOf(new Date(first.getFullYear(), first.getMonth(), first.getDate() + i));
+		next[key] = { ...(days[key] ?? createDayEntry()), mode: 'closed' };
 	}
 	return { ok: true, count, days: next };
 };
 
-/** Removes all day changes and events in one month. */
-export const clearMonth = (days: Schedule['days'], year: number, month: number): Schedule['days'] =>
-	Object.fromEntries(
-		Object.entries(days).filter(([key]) => !key.startsWith(monthPrefix(year, month)))
-	);
+/**
+ * Removes all day changes and events in one month. An event that is also in another month keeps
+ * its days there. The part after the month moves to the first day of the next month.
+ */
+export const clearMonth = (
+	days: Schedule['days'],
+	year: number,
+	month: number
+): Schedule['days'] => {
+	const first = toDateKey(year, month, 1);
+	const end = toDateKey(year, month, daysInMonth(year, month));
+	const dayBefore = keyOf(new Date(year, month, 0));
+	const dayAfter = keyOf(new Date(year, month + 1, 1));
+	const next: Schedule['days'] = {};
+	const rest: TaproomEvent[] = [];
+	for (const [key, entry] of Object.entries(days)) {
+		if (key <= end) rest.push(...entry.events.filter(({ lastDay }) => lastDay && lastDay > end));
+		if (key > end) next[key] = entry;
+		if (key < first) {
+			const events = entry.events.map((event) =>
+				event.lastDay && event.lastDay >= first ? { ...event, lastDay: dayBefore } : event
+			);
+			next[key] = { ...entry, events };
+		}
+	}
+	if (rest.length) {
+		const own = next[dayAfter] ?? createDayEntry();
+		next[dayAfter] = { ...own, events: [...rest, ...own.events] };
+	}
+	return next;
+};

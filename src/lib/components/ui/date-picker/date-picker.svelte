@@ -19,7 +19,8 @@
 		id,
 		label,
 		locale = 'en-US',
-		min
+		min,
+		preventDeselect = false
 	}: {
 		value?: string;
 		placeholder?: string;
@@ -31,6 +32,8 @@
 		locale?: string;
 		/** First day that can be picked, 'YYYY-MM-DD'. The calendar opens there. */
 		min?: string;
+		/** Keeps the date when the user clicks it again. Without this, the click empties the value. */
+		preventDeselect?: boolean;
 	} = $props();
 
 	const isIconSize = $derived(
@@ -83,6 +86,7 @@
 			bind:value={calendarValue}
 			{locale}
 			{minValue}
+			{preventDeselect}
 			placeholder={minValue && (calendarValue ?? minValue)}
 			captionLayout="dropdown"
 			onValueChange={handleSelect}

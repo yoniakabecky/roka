@@ -35,6 +35,7 @@
 					label="First day"
 					size="default"
 					locale={page.data.locale}
+					preventDeselect
 					bind:value={
 						() => from,
 						(v) => {
@@ -51,6 +52,7 @@
 					label="Last day"
 					size="default"
 					locale={page.data.locale}
+					preventDeselect
 					bind:value={to}
 				/>
 			</div>

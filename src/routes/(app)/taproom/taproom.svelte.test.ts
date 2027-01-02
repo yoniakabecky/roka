@@ -67,6 +67,39 @@ describe('saving', () => {
 	});
 });
 
+describe('another tab', () => {
+	/** What the browser does in this tab when another tab saves. */
+	const saveInOtherTab = (key: string, value: string) => {
+		localStorage.setItem(key, value);
+		window.dispatchEvent(new StorageEvent('storage', { key }));
+	};
+
+	it('shows what the other tab saved, and does not write over it', async () => {
+		const taproom = await freshTaproom();
+		const events = [{ title: 'Live', short: '', time: '', end: '', info: '' }];
+		const days = { '2026-01-03': { mode: 'usual', from: '', to: '', events } };
+		const other = JSON.stringify({ ...stored(), month: 5, theme: 'sky', days });
+		taproom.selectDay(3);
+		saveInOtherTab(KEY, other);
+		expect(taproom.entry?.events[0].title).toBe('Live');
+		expect(taproom.data.theme).toBe('sky');
+		// This tab stays on its own month.
+		expect([taproom.data.month, taproom.selectedDay]).toEqual([0, 3]);
+		// Saving here would send the data back and forth between the tabs.
+		flushSync();
+		expect(localStorage.getItem(KEY)).toBe(other);
+
+		taproom.moveMonth(1);
+		expect(stored()).toMatchObject({ month: 1, theme: 'sky', days });
+	});
+
+	it('shows the logo of the other tab', async () => {
+		const taproom = await freshTaproom();
+		saveInOtherTab('roka_taproom_logo', 'data:image/png;base64,AAAA');
+		expect(taproom.data.logo).toBe('data:image/png;base64,AAAA');
+	});
+});
+
 describe('month', () => {
 	it('moves over the end of the year and lets go of the picked day', async () => {
 		const taproom = await freshTaproom();
@@ -97,6 +130,32 @@ describe('picked day', () => {
 			to: '23:00',
 			events: []
 		});
+	});
+
+	it('starts different hours from the usual hours of now, not from old ones', async () => {
+		const taproom = await freshTaproom();
+		taproom.selectDay(3); // Saturday
+		taproom.addEvent();
+		taproom.data.week[6].from = '17:00';
+		taproom.setMode('custom');
+		expect(taproom.entry).toMatchObject({ from: '17:00', to: '23:00' });
+
+		// Not changed by the user, so they are still the usual hours.
+		taproom.setMode('usual');
+		taproom.data.week[6].from = '18:00';
+		taproom.setMode('custom');
+		expect(taproom.entry).toMatchObject({ from: '18:00', to: '23:00' });
+	});
+
+	it('keeps the different hours that the user picked', async () => {
+		const taproom = await freshTaproom();
+		taproom.selectDay(3);
+		taproom.setMode('custom');
+		taproom.entry!.from = '10:00';
+		taproom.setMode('closed');
+		taproom.data.week[6].from = '17:00';
+		taproom.setMode('custom');
+		expect(taproom.entry).toMatchObject({ from: '10:00', to: '23:00' });
 	});
 
 	it('keeps the events when the taproom closes that day', async () => {
