@@ -1,8 +1,9 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { createUsualWeek } from './schedule';
-import { loadTaproom, saveTaproom, type TaproomData } from './storage';
+import { loadTaproom, saveLogo, saveTaproom, type TaproomData } from './storage';
 
 const KEY = 'roka_taproom';
+const LOGO_KEY = 'roka_taproom_logo';
 
 const DEFAULTS: TaproomData = {
 	year: 2026,
@@ -63,7 +64,25 @@ describe('loadTaproom', () => {
 
 	it('returns what was saved', () => {
 		saveTaproom(SAVED);
+		saveLogo(SAVED.logo);
 		expect(loadTaproom()).toEqual(SAVED);
+	});
+
+	it('keeps the logo out of the other data, so that a change does not write it again', () => {
+		saveTaproom(SAVED);
+		expect(localStorage.getItem(KEY)).not.toContain(SAVED.logo);
+	});
+
+	it('keeps the logo when the other data is broken', () => {
+		saveLogo(SAVED.logo);
+		localStorage.setItem(KEY, '{not json');
+		expect(loadTaproom()).toEqual({ ...DEFAULTS, logo: SAVED.logo });
+	});
+
+	it('has no logo when the stored one is not a picture', () => {
+		store(SAVED);
+		localStorage.setItem(LOGO_KEY, 'https://example.com/logo.svg');
+		expect(loadTaproom()).toEqual({ ...SAVED, logo: '' });
 	});
 
 	it.each(['bottle', 'stout', 'sky', 'gold'])('keeps the %s colors', (theme) => {
@@ -90,7 +109,6 @@ describe('loadTaproom', () => {
 		['year', '2026'],
 		['month', 12],
 		['format', 'reel'],
-		['logo', 'https://example.com/logo.svg'],
 		['theme', 'pink'],
 		['clock', 24],
 		['weekStart', 3],
@@ -98,6 +116,7 @@ describe('loadTaproom', () => {
 		['week', [null, null, null, null, null, null, null]],
 		['days', 'none']
 	])('uses the default when only %s is broken (%j)', (field, value) => {
+		saveLogo(SAVED.logo);
 		store({ ...SAVED, [field]: value });
 		expect(loadTaproom()).toEqual({ ...SAVED, [field]: DEFAULTS[field as keyof TaproomData] });
 	});

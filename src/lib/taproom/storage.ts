@@ -10,6 +10,8 @@ import {
 } from './schedule';
 
 const STORAGE_KEY = 'roka_taproom';
+/** The logo can be large, so it has its own place. Other changes then do not write it again. */
+const LOGO_KEY = 'roka_taproom_logo';
 
 const FORMATS = ['post', 'story'] as const;
 const THEME_NAMES = ['bottle', 'stout', 'sky', 'gold'] as const;
@@ -104,13 +106,15 @@ const isMonth = (v: unknown): v is number => isYear(v) && v >= 0 && v <= 11;
 export const loadTaproom = (): TaproomData => {
 	const defaults = createDefaults();
 	try {
+		// Before the rest, so that the logo stays when the other data is broken.
+		defaults.logo = pick(localStorage.getItem(LOGO_KEY), isLogo, '');
 		const stored: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null');
 		if (!isRecord(stored)) return defaults;
 		return {
 			year: pick(stored.year, isYear, defaults.year),
 			month: pick(stored.month, isMonth, defaults.month),
 			format: pick(stored.format, isOneOf(...FORMATS), defaults.format),
-			logo: pick(stored.logo, isLogo, defaults.logo),
+			logo: defaults.logo,
 			theme: pick(stored.theme, isOneOf(...THEME_NAMES), defaults.theme),
 			clock: pick(stored.clock, isOneOf<Clock>('24', '12'), defaults.clock),
 			weekStart: pick(stored.weekStart, isOneOf<WeekStart>(0, 1), defaults.weekStart),
@@ -122,6 +126,11 @@ export const loadTaproom = (): TaproomData => {
 	}
 };
 
+/** Saves all but the logo. `saveLogo` does that. */
 export const saveTaproom = (data: TaproomData): void => {
-	localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+	localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...data, logo: undefined }));
+};
+
+export const saveLogo = (logo: string): void => {
+	localStorage.setItem(LOGO_KEY, logo);
 };
