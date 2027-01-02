@@ -236,6 +236,17 @@ describe('closeDays', () => {
 		expect(taproom.selectedDay).toBeNull();
 	});
 
+	it('does not keep the usual hours of today for later', async () => {
+		const taproom = await freshTaproom();
+		taproom.selectDay(3); // Saturday
+		taproom.setMode('custom');
+		taproom.closeDays('2026-01-03', '2026-01-03');
+		taproom.data.week[6].from = '17:00';
+		taproom.selectDay(3);
+		taproom.setMode('custom');
+		expect(taproom.entry).toMatchObject({ from: '17:00', to: '23:00' });
+	});
+
 	it('changes nothing when the range is wrong', async () => {
 		const taproom = await freshTaproom();
 		expect(taproom.closeDays('2026-03-02', '2026-03-01')).toEqual({

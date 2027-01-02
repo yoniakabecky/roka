@@ -727,8 +727,8 @@ msgstr "Short name in the glass (optional)"
 
 #: src/routes/(app)/taproom/DayEditor.svelte
 #: src/routes/(app)/taproom/DayEditor.svelte
-msgid "Starts"
-msgstr "Starts"
+msgid "Starts (optional)"
+msgstr "Starts (optional)"
 
 #: src/routes/(app)/taproom/DayEditor.svelte
 #: src/routes/(app)/taproom/DayEditor.svelte
@@ -736,8 +736,8 @@ msgid "Ends (optional)"
 msgstr "Ends (optional)"
 
 #: src/routes/(app)/taproom/DayEditor.svelte
-msgid "Details"
-msgstr "Details"
+msgid "Details (optional)"
+msgstr "Details (optional)"
 
 #. 0: i + 1
 #: src/routes/(app)/taproom/DayEditor.svelte

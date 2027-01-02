@@ -134,7 +134,7 @@ const createTaproom = () => {
 	};
 
 	const closeDays = (from: string, to: string): CloseRangeResult => {
-		const result = closeRange($state.snapshot(data.days), from, to);
+		const result = closeRange($state.snapshot(data), from, to);
 		if (result.ok) {
 			data.days = result.days;
 			const [year, month] = from.split('-').map(Number);
